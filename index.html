@@ -189,7 +189,14 @@
 
 <dialog id="scoresBox">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores puntuaciones</h2>
-  <p id="noteGlobal">Mejor partida de cada jugador, de cualquier nivel.</p>
+  <div class="tabs" id="scoreTabs">
+    <button class="green" data-board="easy" aria-selected="true"><svg aria-hidden="true"><use href="#i-sprout"/></svg>Fácil</button>
+    <button class="blue" data-board="medium" aria-selected="false"><svg aria-hidden="true"><use href="#i-target"/></svg>Medio</button>
+    <button class="orange" data-board="hard" aria-selected="false"><svg aria-hidden="true"><use href="#i-flame"/></svg>Difícil</button>
+    <button class="red" data-board="extreme" aria-selected="false"><svg aria-hidden="true"><use href="#i-bolt"/></svg>Extremo</button>
+    <button class="purple" data-board="daily" aria-selected="false"><svg aria-hidden="true"><use href="#i-calendar"/></svg>Diario</button>
+  </div>
+  <p id="noteGlobal">Mejor partida de cada jugador por nivel. El reto diario es el de hoy.</p>
   <p id="noteLogin" hidden>Inicia sesión con Google para aparecer en la tabla.</p>
   <ol id="list"></ol>
   <form method="dialog"><button>Cerrar</button></form>

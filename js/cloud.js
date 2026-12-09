@@ -40,52 +40,50 @@ if (Cloud.enabled) {
     };
     Cloud.signOut = () => A.signOut(auth);
 
-    // Una sola entrada por jugador: su mejor partida de cualquier nivel.
-    // Solo se reemplaza si la nueva puntuación es mayor.
-    const entry = (uid) => F.doc(db, "ranking", "global", "entries", uid);
-<<<<<<< HEAD
-    const start = (uid) => F.doc(db, "ranking", "global", "starts", uid);
-    const entries = () => F.collection(db, "ranking", "global", "entries");
+    // Una tabla por nivel (ranking/{nivel}/entries) y una por día para el reto diario
+    // (ranking/daily-AAAA-MM-DD/entries). Cada jugador tiene una sola entrada por tabla:
+    // su mejor partida, que solo se reemplaza si la nueva puntuación es mayor.
+    const entry = (board, uid) => F.doc(db, "ranking", board, "entries", uid);
+    const entries = (board) => F.collection(db, "ranking", board, "entries");
+    const start = (uid) => F.doc(db, "starts", uid);
 
     // Anota la hora de inicio con el reloj del servidor. Las reglas exigen que haya pasado
     // un tiempo mínimo desde esta marca para aceptar la puntuación.
-    Cloud.start = async () => {
+    Cloud.start = async (mode) => {
       const u = auth.currentUser;
-      if (u) await F.setDoc(start(u.uid), { startedAt: F.serverTimestamp() });
+      if (u) await F.setDoc(start(u.uid), { startedAt: F.serverTimestamp(), mode });
     };
 
-=======
-    const entries = () => F.collection(db, "ranking", "global", "entries");
-
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
-    Cloud.submit = async ({ mode, seconds, errors, hints, score }) => {
+    Cloud.submit = async ({ board, mode, seconds, errors, hints, score }) => {
       const u = auth.currentUser;
       if (!u) return false;
-      const old = await F.getDoc(entry(u.uid));
+      const old = await F.getDoc(entry(board, u.uid));
       if (old.exists() && old.data().score >= score) return false;
-      await F.setDoc(entry(u.uid), { name: nameOf(u), score, mode, seconds, errors, hints, updatedAt: F.serverTimestamp() });
+      await F.setDoc(entry(board, u.uid), { name: nameOf(u), score, mode, seconds, errors, hints, updatedAt: F.serverTimestamp() });
       return true;
     };
 
-    Cloud.top = async () => {
-      const q = F.query(entries(), F.orderBy("score", "desc"), F.limit(10));
+    Cloud.top = async (board) => {
+      const q = F.query(entries(board), F.orderBy("score", "desc"), F.limit(10));
       return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
     };
 
     // Tu entrada y tu posición (para cuando no estás en el top 10)
-    Cloud.me = async () => {
+    Cloud.me = async (board) => {
       const u = auth.currentUser;
       if (!u) return null;
-      const snap = await F.getDoc(entry(u.uid));
+      const snap = await F.getDoc(entry(board, u.uid));
       if (!snap.exists()) return null;
       const d = snap.data();
-      const n = (await F.getCountFromServer(F.query(entries(), F.where("score", ">", d.score)))).data().count;
+      const n = (await F.getCountFromServer(F.query(entries(board), F.where("score", ">", d.score)))).data().count;
       return { ...d, rank: n + 1 };
     };
 
-    Cloud.rename = async (name) => {
+    // Cambia el apodo en las tablas indicadas (si no hay entrada ahí, se ignora)
+    Cloud.rename = async (name, boards) => {
       const u = auth.currentUser;
-      if (u) await F.updateDoc(entry(u.uid), { name }).catch(() => {});
+      if (!u) return;
+      await Promise.all(boards.map((b) => F.updateDoc(entry(b, u.uid), { name }).catch(() => {})));
     };
 
     Cloud.ready = true;

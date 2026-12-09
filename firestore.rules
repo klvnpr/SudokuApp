@@ -2,76 +2,75 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // holes = casillas vacías del nivel, cell = puntos por casilla, par = tiempo de referencia (s),
+    // min = tiempo mínimo creíble (s). Los mismos valores están en js/script.js (LEVELS)
     function cfg(mode) {
       return {
-<<<<<<< HEAD
-        'easy':    {'base': 1000, 'par': 600,  'rate': 1, 'min': 60},
-        'medium':  {'base': 2000, 'par': 900,  'rate': 2, 'min': 90},
-        'hard':    {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120},
-        'extreme': {'base': 5000, 'par': 1500, 'rate': 4, 'min': 150},
-        'daily':   {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120}
-=======
-        'easy':    {'base': 1000, 'par': 600,  'rate': 1},
-        'medium':  {'base': 2000, 'par': 900,  'rate': 2},
-        'hard':    {'base': 3000, 'par': 1200, 'rate': 3},
-        'extreme': {'base': 5000, 'par': 1500, 'rate': 4},
-        'daily':   {'base': 3000, 'par': 1200, 'rate': 3}
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
+        'easy':    {'holes': 36, 'cell': 10, 'par': 300, 'min': 60},
+        'medium':  {'holes': 44, 'cell': 15, 'par': 450, 'min': 60},
+        'hard':    {'holes': 50, 'cell': 20, 'par': 600, 'min': 60},
+        'extreme': {'holes': 55, 'cell': 30, 'par': 750, 'min': 60},
+        'daily':   {'holes': 48, 'cell': 20, 'par': 600, 'min': 60}
       }[mode];
     }
 
-    // base + extra por segundo bajo el tiempo de referencia - 100 por error - 150 por pista
+    // 500 por ganar + puntos por cada casilla que el jugador llenó (las reveladas con pista no cuentan)
+    // + 1 por cada segundo bajo el tiempo de referencia - 100 por error - 150 por pista
     function expected(d) {
       let c = cfg(d.mode);
-      let bonus = d.seconds < c.par ? (c.par - d.seconds) * c.rate : 0;
-      let s = c.base + bonus - d.errors * 100 - d.hints * 150;
+      let bonus = d.seconds < c.par ? c.par - d.seconds : 0;
+      let s = 500 + (c.holes - d.hints) * c.cell + bonus - d.errors * 100 - d.hints * 150;
       return s > 0 ? s : 0;
     }
 
-<<<<<<< HEAD
-    // Hora de inicio de la partida, anotada con el reloj del servidor
-    function startPath(uid) {
-      return /databases/$(database)/documents/ranking/global/starts/$(uid);
+    // Cada nivel tiene su tabla; el reto diario tiene una por día (daily-AAAA-MM-DD)
+    function validBoard(board, d) {
+      return d.mode == 'daily'
+        ? board.matches('daily-[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        : board == d.mode;
     }
 
-    // Ya pasó al menos el tiempo mínimo del nivel desde el inicio anotado, y el tiempo
-    // declarado no supera el real (10 s de margen por la latencia al anotar el inicio)
+    function startPath(uid) {
+      return /databases/$(database)/documents/starts/$(uid);
+    }
+
+    // Hay una hora de inicio del mismo nivel, ya pasó al menos el tiempo mínimo desde ella y
+    // el tiempo declarado no supera el real (10 s de margen por la latencia al anotar el inicio)
     function realTime(uid, d) {
       return exists(startPath(uid))
+        && get(startPath(uid)).data.mode == d.mode
         && d.seconds >= cfg(d.mode).min
         && request.time - get(startPath(uid)).data.startedAt >= duration.value(cfg(d.mode).min, 's')
         && request.time - get(startPath(uid)).data.startedAt >= duration.value(d.seconds - 10, 's');
     }
 
-    // Marca de inicio: una por jugador, siempre con la hora del servidor
-    match /ranking/global/starts/{uid} {
+    // Marca de inicio de partida: una por jugador, siempre con la hora del servidor
+    match /starts/{uid} {
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['startedAt'])
+        && request.resource.data.keys().hasOnly(['startedAt', 'mode'])
+        && request.resource.data.mode in ['easy', 'medium', 'hard', 'extreme', 'daily']
         && request.resource.data.startedAt == request.time;
     }
 
-=======
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
-    // Tabla global: una sola entrada por jugador, su mejor partida de cualquier nivel
-    match /ranking/global/entries/{uid} {
+    // Tablas: una sola entrada por jugador en cada tabla, su mejor partida
+    match /ranking/{board}/entries/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'score', 'mode', 'seconds', 'errors', 'hints', 'updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.mode in ['easy', 'medium', 'hard', 'extreme', 'daily']
+        && validBoard(board, request.resource.data)
         && request.resource.data.seconds is int
         && request.resource.data.seconds >= 20 && request.resource.data.seconds <= 86400
         && request.resource.data.errors is int && request.resource.data.errors >= 0
-        && request.resource.data.hints is int && request.resource.data.hints >= 0 && request.resource.data.hints <= 81
+        && request.resource.data.hints is int && request.resource.data.hints >= 0
+        && request.resource.data.hints <= cfg(request.resource.data.mode).holes
         && request.resource.data.score is int
         && request.resource.data.score == expected(request.resource.data)
         && request.resource.data.updatedAt == request.time
-<<<<<<< HEAD
         && realTime(uid, request.resource.data)
-=======
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
         && (resource == null || request.resource.data.score > resource.data.score);
       // Cambiar solo el apodo
       allow update: if request.auth != null

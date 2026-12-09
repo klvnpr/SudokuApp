@@ -4,10 +4,9 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 
 ## Features
 
-<<<<<<< HEAD
 - Four difficulty levels (Easy, Medium, Hard and Extreme) plus a **daily challenge**: everyone gets the same board each day
 - Randomly generated puzzles with a single solution
-- Timer (paused while the tab is hidden), mistake counter and hints (each hint costs 150 points)
+- Timer (paused while the tab is hidden), mistake counter and hints (each hint costs 150 points and the revealed cell earns nothing)
 - **Resume game**: the game in progress is saved on the device and can be continued after closing the app
 - Highlighting of the selected row, column, box and matching numbers
 - Sound and vibration feedback, with a mute button
@@ -15,52 +14,41 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 - Animated header and custom SVG icons
 - Responsive layout for portrait and landscape
 - Spanish and English interface
-- Global leaderboard (Google sign-in): one entry per player with their best game from any level
+- Global leaderboards (Google sign-in): one table per level, plus a table for each day's challenge. Each player has one entry per table: their best game
 - Installable Progressive Web App (PWA) with offline support
 
 ## Scoring
 
 ```
-points = level base + (reference time − seconds, if positive) × level rate − 100 × mistakes − 150 × hints
+points = 500 + cells you filled × points per cell + time bonus − 100 × mistakes − 150 × hints
 ```
 
-| Level | Base | Reference time | Rate (per second) |
-| --- | --- | --- | --- |
-| Easy | 1000 | 600 s | 1 |
-| Medium | 2000 | 900 s | 2 |
-| Hard | 3000 | 1200 s | 3 |
-| Extreme | 5000 | 1500 s | 4 |
-| Daily challenge | 3000 | 1200 s | 3 |
+- **500** for winning, the same in every level.
+- **Cells you filled:** the empty cells you filled in yourself. Cells revealed by a hint don't count.
+- **Time bonus:** 1 point for every second under the reference time, only when you win.
+- The score never goes below 0. While playing, the counter shows the points earned so far (without the time bonus).
 
-The same values are in `js/script.js` (`LEVELS`) and in `firestore.rules`. If you change one, change the other.
+| Level | Empty cells | Points per cell | Reference time |
+| --- | --- | --- | --- |
+| Easy | 36 | 10 | 300 s |
+| Medium | 44 | 15 | 450 s |
+| Hard | 50 | 20 | 600 s |
+| Extreme | 55 | 30 | 750 s |
+| Daily challenge | 48 | 20 | 600 s |
+
+A clean win without hints, in the reference time, gives 860 (Easy), 1160 (Medium), 1500 (Hard), 2150 (Extreme) or 1460 (Daily) points.
+
+The same values are in `js/script.js` (`LEVELS`) and in `firestore.rules` (`cfg`). If you change one, change the other.
 
 ## How to play
 
 Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 1 to 9 without repeats. Tap an empty cell, then tap a number (or use the keyboard).
-=======
-- Four difficulty levels: Easy, Medium, Hard and Extreme
-- Randomly generated puzzles with a single solution
-- Timer and mistake counter
-- Highlighting of the selected row, column, box and matching numbers
-- Light and dark themes (follows your device by default)
-- Animated header and custom SVG icons
-- Responsive layout for portrait and landscape
-- Global points leaderboard per level (Google sign-in): level base points + time bonus − 100 per mistake − 150 per hint, plus a daily challenge
-- Installable Progressive Web App (PWA) with offline support
-
-The interface is available in Spanish and English.
-
-## How to play
-
-Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 1 to 9 without repeats. Tap an empty cell, then tap a number.
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 
 ## Project structure
 
 ```
 ├── index.html
 ├── manifest.json
-<<<<<<< HEAD
 ├── sw.js               # service worker (offline cache)
 ├── firestore.rules     # security rules for the leaderboard
 ├── css/style.css
@@ -69,11 +57,6 @@ Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 
 │   ├── i18n.js         # Spanish / English texts
 │   ├── cloud.js        # Google sign-in and leaderboard (Firebase)
 │   └── firebase-config.js
-=======
-├── sw.js
-├── css/style.css
-├── js/            # script.js, i18n.js
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 └── icons/
 ```
 
@@ -102,20 +85,27 @@ After changing any file, bump the `CACHE` version in `sw.js` so installed apps g
 
 ## Online leaderboard (optional)
 
-<<<<<<< HEAD
 Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules` (Firebase console → Firestore → Rules). Without it, the game still works but scores are not saved.
 
 You must publish the rules again every time `firestore.rules` changes.
+
+### Leaderboard tables
+
+- `ranking/{level}/entries/{uid}` for `easy`, `medium`, `hard` and `extreme`.
+- `ranking/daily-YYYY-MM-DD/entries/{uid}` for each day's challenge (the date is the player's local date).
+- `starts/{uid}`: the start marker described below.
+
+If you used an earlier version of the game, its single table (`ranking/global`) is no longer read. You can delete it from the Firebase console.
 
 ### Score validation
 
 Scores are written straight from the browser, so the rules check what they can:
 
 - The score must match the formula above for the level, time, mistakes and hints.
-- When a signed-in player starts a game, the app stores a start marker (`ranking/global/starts/{uid}`) with the **server's** clock.
-- A score is only accepted if the server time since that marker is at least the minimum time for the level (Easy 60 s, Medium 90 s, Hard 120 s, Extreme 150 s, Daily 120 s) and is not shorter than the time the player reports (10 s of margin).
+- When a signed-in player starts a game, the app stores a start marker (`starts/{uid}`) with the level and the **server's** clock.
+- A score is only accepted if the marker is for the same level, the server time since the marker is at least the minimum time (60 s in every level, `min` in `cfg`) and is not shorter than the time the player reports (10 s of margin).
 - Players must be signed in **before** starting the game; a game started signed out is not submitted.
-- A new score only replaces the old one if it is higher.
+- A new score only replaces the old one in that table if it is higher.
 
 This stops fake scores written from the console, but it cannot check that the puzzle was really solved, so a determined cheater can still wait the minimum time and report made-up mistakes and hints. Full protection needs a server (for example a Cloud Function that rebuilds the puzzle and checks the moves).
 
@@ -123,10 +113,3 @@ This stops fake scores written from the console, but it cannot check that the pu
 
 - Pencil notes and undo
 - Server-side validation of scores (Cloud Functions, Firebase Blaze plan)
-=======
-Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules`. Without it, the game still works but scores are not saved.
-
-## Roadmap
-
-- Save the game in progress
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73

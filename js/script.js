@@ -1,14 +1,16 @@
 const $ = (id) => document.getElementById(id);
 const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-// Niveles: cantidad de casillas que se vacían del tablero resuelto
+// Niveles: casillas que se vacían del tablero resuelto, puntos por casilla que el jugador llena
+// y tiempo de referencia (segundos) para el bonus de rapidez
 const LEVELS = {
-  easy: { name: "Fácil", icon: "sprout", color: "green", holes: 36, base: 1000, par: 600, rate: 1 },
-  medium: { name: "Medio", icon: "target", color: "blue", holes: 44, base: 2000, par: 900, rate: 2 },
-  hard: { name: "Difícil", icon: "flame", color: "orange", holes: 50, base: 3000, par: 1200, rate: 3 },
-  extreme: { name: "Extremo", icon: "bolt", color: "red", holes: 55, base: 5000, par: 1500, rate: 4 },
-  daily: { name: "Reto diario", icon: "calendar", color: "purple", holes: 48, base: 3000, par: 1200, rate: 3 },
+  easy: { name: "Fácil", icon: "sprout", color: "green", holes: 36, cell: 10, par: 300 },
+  medium: { name: "Medio", icon: "target", color: "blue", holes: 44, cell: 15, par: 450 },
+  hard: { name: "Difícil", icon: "flame", color: "orange", holes: 50, cell: 20, par: 600 },
+  extreme: { name: "Extremo", icon: "bolt", color: "red", holes: 55, cell: 30, par: 750 },
+  daily: { name: "Reto diario", icon: "calendar", color: "purple", holes: 48, cell: 20, par: 600 },
 };
+const BASE = 500; // puntos por ganar, iguales en todos los niveles
 
 let level = "easy";
 let puzzle, solution, board, selected, errors, seconds, timer;
@@ -79,17 +81,21 @@ function newGame() {
     dailyKey = "daily-" + today();
     rand = seeded(dailyKey);
   } else dailyKey = null;
-  solution = Array(81).fill(0);
-  fill(solution);
-  puzzle = [...solution];
-  let removed = 0;
-  for (const p of shuffle([...Array(81).keys()])) {
-    if (removed === LEVELS[level].holes) break;
-    const old = puzzle[p];
-    puzzle[p] = 0;
-    if (count(puzzle) === 1) removed++;
-    else puzzle[p] = old;
-  }
+  // Si no se logra vaciar todas las casillas del nivel con solución única, se genera otro tablero
+  let removed;
+  do {
+    solution = Array(81).fill(0);
+    fill(solution);
+    puzzle = [...solution];
+    removed = 0;
+    for (const p of shuffle([...Array(81).keys()])) {
+      if (removed === LEVELS[level].holes) break;
+      const old = puzzle[p];
+      puzzle[p] = 0;
+      if (count(puzzle) === 1) removed++;
+      else puzzle[p] = old;
+    }
+  } while (removed < LEVELS[level].holes);
   rand = Math.random;
   board = [...puzzle];
   [...$("board").children].forEach((c) => c.classList.remove("pop", "shake"));
@@ -100,11 +106,8 @@ function newGame() {
   startTimer();
   draw();
   saveGame();
-<<<<<<< HEAD
   // Con sesión iniciada, el servidor anota la hora de inicio (la usan las reglas de Firestore)
-  if (window.Cloud?.user) Cloud.start().catch(console.error);
-=======
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
+  if (window.Cloud?.user) Cloud.start(level).catch(console.error);
 }
 
 const won = () => board.every((v, i) => v === solution[i]);
@@ -334,64 +337,35 @@ document.addEventListener("keydown", (e) => {
 
 $("new").onclick = () => newGame();
 
-// ========== Puntuación y tabla global ==========
-// Puntos = base del nivel + extra por cada segundo bajo el tiempo de referencia - 100 por error
+// ========== Puntuación y tablas por nivel ==========
+// Puntos = 500 por ganar + puntos de cada casilla que el jugador llena (las reveladas con pista no cuentan)
+// + 1 por cada segundo bajo el tiempo de referencia (solo al ganar) - 100 por error - 150 por pista
 // (los mismos valores están en firestore.rules)
 const formatTime = (s) =>
   Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
 const calcScore = () => {
   const l = LEVELS[level];
-  return Math.max(0, l.base + Math.max(0, l.par - seconds) * l.rate - errors * 100 - hints * 150);
+  const filled = board.filter((v, i) => !puzzle[i] && v === solution[i]).length - hints;
+  const bonus = won() ? Math.max(0, l.par - seconds) : 0;
+  return Math.max(0, BASE + filled * l.cell + bonus - errors * 100 - hints * 150);
 };
 
 function winText() {
   let s = t("¡Ganaste!") + " " + calcScore().toLocaleString() + " pts";
   if (window.Cloud?.ready && !Cloud.user)
-<<<<<<< HEAD
     s += " · " + t("Inicia sesión antes de jugar para guardar tu puntuación");
   return s;
 }
 
+// Cada nivel tiene su tabla; el reto diario tiene una por día
+const boardKey = (tab) => (tab === "daily" ? "daily-" + today() : tab);
+
 // Solo se guarda la puntuación si había sesión iniciada al empezar la partida:
 // el servidor necesita la hora de inicio para validar el tiempo
 function saveScore() {
-  const game = { mode: level, seconds, errors, hints, score: calcScore() };
+  const game = { board: level === "daily" ? dailyKey : level, mode: level, seconds, errors, hints, score: calcScore() };
   if (window.Cloud?.user) Cloud.submit(game).catch(console.error);
-=======
-    s += " · " + t("Inicia sesión para guardar tu puntuación");
-  return s;
-}
-
-// Sin sesión, la mejor partida queda pendiente y se envía al iniciar sesión
-const getPending = () => {
-  try {
-    return JSON.parse(localStorage.getItem("pending")) || {};
-  } catch {
-    return {};
-  }
-};
-const setPending = (p) => {
-  try {
-    localStorage.setItem("pending", JSON.stringify(p));
-  } catch {}
-};
-
-function saveScore() {
-  const game = { mode: level, seconds, errors, hints, score: calcScore() };
-  if (window.Cloud?.user) Cloud.submit(game).catch(console.error);
-  else if (window.Cloud?.enabled) {
-    const p = getPending();
-    if (!p.mode || p.score < game.score) setPending(game);
-  }
-}
-
-function flushPending() {
-  const p = getPending();
-  if (!p.mode) return;
-  setPending({});
-  Cloud.submit(p).catch(console.error);
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 }
 
 const render = (rows) =>
@@ -407,27 +381,39 @@ const render = (rows) =>
   );
 const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
 
-const rowText = (e) =>
-  e.name + " · " + e.score.toLocaleString() + " pts" + (LEVELS[e.mode] ? " · " + t(LEVELS[e.mode].name) : "");
+const rowText = (e) => e.name + " · " + e.score.toLocaleString() + " pts";
+
+let scoreTab = "easy";
 
 async function showScores() {
+  const tab = scoreTab;
+  document.querySelectorAll("#scoreTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.board === tab));
   const ready = !!window.Cloud?.ready;
   $("noteLogin").hidden = !(ready && !Cloud.user);
   if (!ready) return render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   render([{ text: t("Cargando…"), empty: true }]);
   try {
-    const list = await Cloud.top();
+    const key = boardKey(tab);
+    const list = await Cloud.top(key);
     const rows = list.map((e) => ({ text: rowText(e), me: e.uid === Cloud.user?.uid }));
     if (Cloud.user && !list.some((e) => e.uid === Cloud.user.uid)) {
-      const me = await Cloud.me();
+      const me = await Cloud.me(key);
       if (me) rows.push({ text: rowText(me), me: true, n: me.rank });
     }
+    if (tab !== scoreTab) return; // se cambió de pestaña mientras cargaba
     render(rows.length ? rows : none());
   } catch (err) {
     console.error(err);
-    render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
+    if (tab === scoreTab) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   }
 }
+
+document.querySelectorAll("#scoreTabs button").forEach((b) => {
+  b.onclick = () => {
+    scoreTab = b.dataset.board;
+    showScores();
+  };
+});
 
 // ========== Pantallas ==========
 function show(view) {
@@ -490,6 +476,7 @@ $("resume").onclick = () => {
 refreshResume();
 
 $("scores").onclick = () => {
+  scoreTab = level; // abre la tabla del último nivel jugado
   showScores();
   $("scoresBox").showModal();
 };
@@ -540,10 +527,6 @@ function refreshAccount() {
   const C = window.Cloud;
   if (wasSignedIn && C && !C.user) signedOutEffect();
   wasSignedIn = !!C?.user;
-<<<<<<< HEAD
-=======
-  if (C?.user) flushPending();
->>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
   const btn = $("accountBtn");
   const img = btn.querySelector("img");
   const photo = C?.user?.photo;
@@ -580,7 +563,7 @@ $("accountBox").addEventListener("close", () => {
   try {
     v ? localStorage.setItem("nick", v) : localStorage.removeItem("nick");
   } catch {}
-  Cloud.rename(v || u.name.split(" ")[0]).catch(console.error);
+  Cloud.rename(v || u.name.split(" ")[0], ["easy", "medium", "hard", "extreme", boardKey("daily")]).catch(console.error);
 });
 
 // ========== PWA: instalación y uso sin internet ==========
