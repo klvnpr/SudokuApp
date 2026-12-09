@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <title>Sudoku</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
@@ -42,6 +43,8 @@
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></symbol>
 
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol>
+
   <!-- Niveles -->
   <symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 13c0-4-3-6-7-6 0 4 2.5 6 7 6zM12 15c0-3 2.2-5 6-5 0 3-2 5-6 5z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></symbol>
@@ -56,6 +59,10 @@
     <span>Sudoku</span>
   </button>
   <div class="actions">
+    <button id="accountBtn" class="round" aria-label="Cuenta" hidden>
+      <svg aria-hidden="true"><use href="#i-user"/></svg>
+      <img alt="" referrerpolicy="no-referrer" style="display:none">
+    </button>
     <button id="langBtn" class="round pill" aria-label="Cambiar idioma">
       <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><b>EN</b>
     </button>
@@ -153,9 +160,19 @@
   <form method="dialog"><button>Entendido</button></form>
 </dialog>
 
+<dialog id="accountBox">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> <span id="accName"></span></h2>
+  <p>Tus puntuaciones se guardan en la tabla mundial.</p>
+  <form method="dialog" class="pair">
+    <button>Cerrar</button>
+    <button id="signOut" class="red">Cerrar sesión</button>
+  </form>
+</dialog>
+
 <dialog id="scoresBox">
-  <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores tiempos</h2>
-  <p>Por ahora, solo los de este dispositivo.</p>
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores puntuaciones</h2>
+  <p id="noteGlobal">Las mejores puntuaciones de todos los jugadores.</p>
+  <p id="noteLogin" hidden>Inicia sesión con Google para aparecer en la tabla.</p>
   <div class="tabs">
     <button class="green" data-tab="easy"><svg aria-hidden="true"><use href="#i-sprout"/></svg><span>Fácil</span></button>
     <button class="blue" data-tab="medium"><svg aria-hidden="true"><use href="#i-target"/></svg><span>Medio</span></button>
@@ -183,17 +200,20 @@
     </li>
     <li class="red">
       <svg aria-hidden="true"><use href="#i-error"/></svg>
-      <div><b>Cuidado con los errores</b><span>Salen en rojo y suman 30 s en la tabla.</span></div>
+      <div><b>Cuidado con los errores</b><span>Salen en rojo y restan 100 puntos.</span></div>
     </li>
     <li class="yellow">
       <svg aria-hidden="true"><use href="#i-trophy"/></svg>
-      <div><b>¡Gana!</b><span>Termina rápido para subir en la tabla.</span></div>
+      <div><b>¡Gana!</b><span>Termina rápido para ganar puntos extra.</span></div>
     </li>
   </ul>
   <form method="dialog"><button>Entendido</button></form>
 </dialog>
 
+<div id="toast" role="status"></div>
+
 <script src="js/i18n.js"></script>
 <script src="js/script.js"></script>
+<script type="module" src="js/cloud.js"></script>
 </body>
 </html>

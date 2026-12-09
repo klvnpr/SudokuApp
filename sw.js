@@ -1,11 +1,13 @@
 
-const CACHE = "sudoku-v6";
+const CACHE = "sudoku-v9";
 const FILES = [
   "./",
   "index.html",
   "css/style.css",
   "js/script.js",
   "js/i18n.js",
+  "js/cloud.js",
+  "js/firebase-config.js",
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -33,5 +35,7 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  // Firebase y Google se piden directo a la red
+  if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
 });

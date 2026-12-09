@@ -5,8 +5,7 @@ const EN = {
   Tabla: "Leaderboard",
   "Cómo jugar": "How to play",
   "Instalar app": "Install app",
-  "Mejores tiempos": "Best times",
-  "Por ahora, solo los de este dispositivo.": "For now, only from this device.",
+  "Mejores puntuaciones": "Best scores",
   Cerrar: "Close",
   "Completa el tablero": "Fill the board",
   "Usa los números del 1 al 9.": "Use the numbers 1 to 9.",
@@ -15,11 +14,9 @@ const EN = {
   "Toca y escribe": "Tap and type",
   "Elige una casilla y luego un número.": "Pick a cell, then a number.",
   "Cuidado con los errores": "Watch out for mistakes",
-  "Salen en rojo y suman 30 s en la tabla.":
-    "They turn red and add 30 s on the leaderboard.",
+  "Salen en rojo y restan 100 puntos.": "They turn red and cost 100 points.",
   "¡Gana!": "Win!",
-  "Termina rápido para subir en la tabla.":
-    "Finish fast to climb the leaderboard.",
+  "Termina rápido para ganar puntos extra.": "Finish fast to earn bonus points.",
   Entendido: "Got it",
   "Abre el menú": "Open the menu",
   "Toca los tres puntos ⋮.": "Tap the three dots ⋮.",
@@ -50,6 +47,17 @@ const EN = {
   Salir: "Leave",
   "Cambiar tema": "Change theme",
   "Cambiar idioma": "Change language",
+  Cuenta: "Account",
+  "Sesión cerrada": "Signed out",
+  "Las mejores puntuaciones de todos los jugadores.": "Best scores from all players.",
+  "Inicia sesión para guardar tu puntuación": "Sign in to save your score",
+  "Inicia sesión con Google para aparecer en la tabla.":
+    "Sign in with Google to appear on the leaderboard.",
+  "Cargando…": "Loading…",
+  "No se pudo cargar la tabla": "Couldn't load the leaderboard",
+  "Cerrar sesión": "Sign out",
+  "Tus puntuaciones se guardan en la tabla mundial.":
+    "Your scores are saved to the global leaderboard.",
 };
 
 let lang = navigator.language.startsWith("es") ? "es" : "en";

@@ -3,10 +3,10 @@ const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 // Niveles: cantidad de casillas que se vacían del tablero resuelto
 const LEVELS = {
-  easy: { name: "Fácil", icon: "sprout", color: "green", holes: 36 },
-  medium: { name: "Medio", icon: "target", color: "blue", holes: 44 },
-  hard: { name: "Difícil", icon: "flame", color: "orange", holes: 50 },
-  extreme: { name: "Extremo", icon: "bolt", color: "red", holes: 55 },
+  easy: { name: "Fácil", icon: "sprout", color: "green", holes: 36, base: 1000, par: 600, rate: 1 },
+  medium: { name: "Medio", icon: "target", color: "blue", holes: 44, base: 2000, par: 900, rate: 2 },
+  hard: { name: "Difícil", icon: "flame", color: "orange", holes: 50, base: 3000, par: 1200, rate: 3 },
+  extreme: { name: "Extremo", icon: "bolt", color: "red", holes: 55, base: 5000, par: 1500, rate: 4 },
 };
 
 let level = "easy";
@@ -137,7 +137,7 @@ function draw() {
   });
   $("board").classList.toggle("won", won());
   $("errors").textContent = errors;
-  $("msg").textContent = won() ? t("¡Ganaste!") : "";
+  $("msg").textContent = won() ? winText() : "";
   updateChip();
 }
 
@@ -187,52 +187,66 @@ document.addEventListener("keydown", (e) => {
 
 $("new").onclick = () => newGame();
 
-// ========== Tabla local por nivel ==========
-// 10 mejores tiempos de cada nivel (30 s de penalización por error)
+// ========== Puntuación y tabla global ==========
+// Puntos = base del nivel + extra por cada segundo bajo el tiempo de referencia - 100 por error
+// (los mismos valores están en firestore.rules)
 const formatTime = (s) =>
   Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
-function loadScores() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("scores2"));
-    if (saved) return saved;
-    // Migra la tabla de la versión anterior (era una sola lista)
-    const old = JSON.parse(localStorage.getItem("scores")) || [];
-    return { easy: [], medium: old, hard: [], extreme: [] };
-  } catch {
-    return { easy: [], medium: [], hard: [], extreme: [] };
-  }
+const calcScore = () => {
+  const l = LEVELS[level];
+  return Math.max(0, l.base + Math.max(0, l.par - seconds) * l.rate - errors * 100);
+};
+
+function winText() {
+  let s = t("¡Ganaste!") + " " + calcScore().toLocaleString() + " pts";
+  if (window.Cloud?.ready && !Cloud.user)
+    s += " · " + t("Inicia sesión para guardar tu puntuación");
+  return s;
 }
 
 function saveScore() {
-  const all = loadScores();
-  all[level] = [...(all[level] || []), seconds + errors * 30]
-    .sort((a, b) => a - b)
-    .slice(0, 10);
-  try {
-    localStorage.setItem("scores2", JSON.stringify(all));
-  } catch {}
+  window.Cloud?.submit?.(level, seconds, errors, calcScore())?.catch(console.error);
 }
 
 let tab = "easy";
 
-function showScores(which) {
+const render = (rows) =>
+  $("list").replaceChildren(
+    ...rows.map((r) => {
+      const li = document.createElement("li");
+      li.textContent = r.text;
+      if (r.empty) li.className = "empty";
+      if (r.me) li.classList.add("me");
+      return li;
+    }),
+  );
+const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
+
+async function showScores(which) {
   tab = which;
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.setAttribute("aria-selected", b.dataset.tab === tab);
   });
-  const list = loadScores()[tab] || [];
-  const rows = list.length
-    ? list.map(formatTime)
-    : [t("Aún no hay partidas ganadas")];
-  $("list").replaceChildren(
-    ...rows.map((text) => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      if (!list.length) li.className = "empty";
-      return li;
-    }),
-  );
+  const ready = !!window.Cloud?.ready;
+  $("noteLogin").hidden = !(ready && !Cloud.user);
+  if (!ready) return render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
+  render([{ text: t("Cargando…"), empty: true }]);
+  try {
+    const list = await Cloud.top(which);
+    if (tab !== which) return;
+    render(
+      list.length
+        ? list.map((e) => ({
+            text: e.name + " · " + e.score.toLocaleString() + " pts · " + formatTime(e.seconds),
+            me: e.uid === Cloud.user?.uid,
+          }))
+        : none(),
+    );
+  } catch (err) {
+    console.error(err);
+    if (tab === which) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
+  }
 }
 
 document.querySelectorAll("[data-tab]").forEach((b) => {
@@ -296,9 +310,46 @@ function refreshTexts() {
   $("brand").setAttribute("aria-label", t("Inicio"));
   $("themeBtn").setAttribute("aria-label", t("Cambiar tema"));
   $("langBtn").setAttribute("aria-label", t("Cambiar idioma"));
+  $("accountBtn").setAttribute("aria-label", t("Cuenta"));
   if ($("scoresBox").open) showScores(tab);
 }
 refreshTexts();
+
+// ========== Cuenta de Google ==========
+let wasSignedIn = false;
+function signedOutEffect() {
+  const btn = $("accountBtn");
+  btn.classList.remove("bye");
+  void btn.offsetWidth; // reinicia la animación
+  btn.classList.add("bye");
+  $("toast").textContent = t("Sesión cerrada");
+  $("toast").classList.remove("show");
+  void $("toast").offsetWidth;
+  $("toast").classList.add("show");
+}
+
+function refreshAccount() {
+  const C = window.Cloud;
+  if (wasSignedIn && C && !C.user) signedOutEffect();
+  wasSignedIn = !!C?.user;
+  const btn = $("accountBtn");
+  const img = btn.querySelector("img");
+  const photo = C?.user?.photo;
+  btn.hidden = !C?.enabled;
+  if (photo) img.src = photo;
+  img.style.display = photo ? "" : "none";
+  btn.querySelector("svg").style.display = photo ? "none" : "";
+  if ($("scoresBox").open) showScores(tab);
+}
+addEventListener("cloud-user", refreshAccount);
+
+$("accountBtn").onclick = () => {
+  const u = window.Cloud?.user;
+  if (!u) return Cloud.signIn().catch(console.error);
+  $("accName").textContent = u.name;
+  $("accountBox").showModal();
+};
+$("signOut").onclick = () => Cloud.signOut();
 
 // ========== PWA: instalación y uso sin internet ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
