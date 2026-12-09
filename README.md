@@ -11,7 +11,7 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 - Light and dark themes (follows your device by default)
 - Animated header and custom SVG icons
 - Responsive layout for portrait and landscape
-- Global points leaderboard per level (Google sign-in): level base points + time bonus − 100 per mistake
+- Global points leaderboard per level (Google sign-in): level base points + time bonus − 100 per mistake − 150 per hint, plus a daily challenge
 - Installable Progressive Web App (PWA) with offline support
 
 The interface is available in Spanish and English.

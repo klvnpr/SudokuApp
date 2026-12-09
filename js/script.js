@@ -7,14 +7,16 @@ const LEVELS = {
   medium: { name: "Medio", icon: "target", color: "blue", holes: 44, base: 2000, par: 900, rate: 2 },
   hard: { name: "Difícil", icon: "flame", color: "orange", holes: 50, base: 3000, par: 1200, rate: 3 },
   extreme: { name: "Extremo", icon: "bolt", color: "red", holes: 55, base: 5000, par: 1500, rate: 4 },
+  daily: { name: "Reto diario", icon: "calendar", color: "purple", holes: 48, base: 3000, par: 1200, rate: 3 },
 };
 
 let level = "easy";
 let puzzle, solution, board, selected, errors, seconds, timer;
+let hints = 0, hist = [], dailyKey = null, acc = 0, startAt = 0, rand = Math.random;
 
 const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -72,6 +74,11 @@ function count(g) {
 }
 
 function newGame() {
+  // El reto diario usa una semilla (la fecha): todos reciben el mismo tablero
+  if (level === "daily") {
+    dailyKey = "daily-" + today();
+    rand = seeded(dailyKey);
+  } else dailyKey = null;
   solution = Array(81).fill(0);
   fill(solution);
   puzzle = [...solution];
@@ -83,17 +90,17 @@ function newGame() {
     if (count(puzzle) === 1) removed++;
     else puzzle[p] = old;
   }
+  rand = Math.random;
   board = [...puzzle];
   [...$("board").children].forEach((c) => c.classList.remove("pop", "shake"));
   selected = -1;
   errors = 0;
+  hints = 0;
+  hist = [];
   seconds = 0;
-  clearInterval(timer);
-  timer = setInterval(() => {
-    seconds++;
-    draw();
-  }, 1000);
+  startTimer();
   draw();
+  saveGame();
 }
 
 const won = () => board.every((v, i) => v === solution[i]);
@@ -141,6 +148,147 @@ function draw() {
   updateChip();
 }
 
+// ========== Utilidades: fecha, tiempo, guardado, sonido ==========
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+
+function seeded(str) {
+  let h = 2166136261;
+  for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// El tiempo se calcula con Date.now() y se pausa si la pestaña no está visible
+function startTimer() {
+  clearInterval(timer);
+  acc = seconds;
+  startAt = Date.now();
+  timer = setInterval(() => {
+    seconds = acc + Math.floor((Date.now() - startAt) / 1000);
+    draw();
+  }, 1000);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if ($("game").hidden || won()) return;
+  if (document.hidden) {
+    clearInterval(timer);
+    timer = null;
+    saveGame();
+  } else if (!timer) startTimer();
+});
+addEventListener("pagehide", () => saveGame());
+
+const SAVE = "save2";
+const stored = () => {
+  try {
+    return JSON.parse(localStorage.getItem(SAVE));
+  } catch {
+    return null;
+  }
+};
+function saveGame() {
+  if ($("game").hidden || won()) return;
+  try {
+    localStorage.setItem(SAVE, JSON.stringify({ level, dailyKey, puzzle, solution, board, errors, hints, seconds, hist }));
+  } catch {}
+}
+function clearSave() {
+  try {
+    localStorage.removeItem(SAVE);
+  } catch {}
+}
+const refreshResume = () => ($("resume").hidden = !stored());
+
+let soundOn = true;
+try {
+  soundOn = localStorage.getItem("sound") !== "off";
+} catch {}
+let actx;
+function tone(f, d = 0.12, delay = 0) {
+  if (!soundOn) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    const t0 = actx.currentTime + delay;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.05, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g);
+    g.connect(actx.destination);
+    o.start(t0);
+    o.stop(t0 + d);
+  } catch {}
+}
+const buzz = (ms) => soundOn && navigator.vibrate?.(ms);
+function feedback(ok) {
+  if (ok) tone(660, 0.1);
+  else {
+    tone(180, 0.25);
+    buzz(80);
+  }
+}
+const showSound = () => $("soundIcon").setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
+$("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  try {
+    localStorage.setItem("sound", soundOn ? "on" : "off");
+  } catch {}
+  showSound();
+  tone(660, 0.1);
+};
+showSound();
+
+function finish() {
+  clearInterval(timer);
+  timer = null;
+  saveScore();
+  clearSave();
+  [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, k * 0.12));
+  buzz([60, 40, 60]);
+}
+
+$("undo").onclick = () => {
+  const h = hist.pop();
+  if (!h || $("game").hidden || won()) return;
+  board[h.i] = h.v;
+  selected = h.i;
+  draw();
+  saveGame();
+};
+
+// Pista: revela la casilla elegida (o una al azar) y resta 150 puntos
+$("hint").onclick = () => {
+  if ($("game").hidden || won()) return;
+  let i = selected;
+  if (i < 0 || board[i] === solution[i]) {
+    const open = [...Array(81).keys()].filter((k) => board[k] !== solution[k]);
+    if (!open.length) return;
+    i = open[Math.floor(Math.random() * open.length)];
+  }
+  hints++;
+  board[i] = solution[i];
+  selected = i;
+  hist = hist.filter((h) => h.i !== i);
+  if (won()) finish();
+  draw();
+  const cell = $("board").children[i];
+  cell.classList.remove("pop", "shake");
+  void cell.offsetWidth;
+  cell.classList.add("pop");
+  tone(880, 0.1);
+  saveGame();
+};
+
 function play(n) {
   if (
     $("game").hidden ||
@@ -150,16 +298,21 @@ function play(n) {
   )
     return;
   if (n && n !== board[selected] && n !== solution[selected]) errors++;
-  board[selected] = n;
-  if (won()) {
-    clearInterval(timer);
-    saveScore();
+  if (n !== board[selected]) {
+    hist.push({ i: selected, v: board[selected] });
+    if (hist.length > 200) hist.shift();
   }
+  board[selected] = n;
+  if (won()) finish();
   draw();
   const cell = $("board").children[selected];
   cell.classList.remove("pop", "shake");
   void cell.offsetWidth; // reinicia la animación
-  if (n) cell.classList.add(n === solution[selected] ? "pop" : "shake");
+  if (n) {
+    cell.classList.add(n === solution[selected] ? "pop" : "shake");
+    feedback(n === solution[selected]);
+  }
+  saveGame();
 }
 
 for (let i = 0; i < 81; i++) {
@@ -195,7 +348,7 @@ const formatTime = (s) =>
 
 const calcScore = () => {
   const l = LEVELS[level];
-  return Math.max(0, l.base + Math.max(0, l.par - seconds) * l.rate - errors * 100);
+  return Math.max(0, l.base + Math.max(0, l.par - seconds) * l.rate - errors * 100 - hints * 150);
 };
 
 function winText() {
@@ -205,8 +358,37 @@ function winText() {
   return s;
 }
 
+// Sin sesión, el mejor resultado queda pendiente y se envía al iniciar sesión
+const getPending = () => {
+  try {
+    return JSON.parse(localStorage.getItem("pending")) || {};
+  } catch {
+    return {};
+  }
+};
+const setPending = (p) => {
+  try {
+    localStorage.setItem("pending", JSON.stringify(p));
+  } catch {}
+};
+
 function saveScore() {
-  window.Cloud?.submit?.(level, seconds, errors, calcScore())?.catch(console.error);
+  const key = dailyKey || level;
+  const score = calcScore();
+  if (window.Cloud?.user) Cloud.submit(key, seconds, errors, hints, score).catch(console.error);
+  else if (window.Cloud?.enabled) {
+    const p = getPending();
+    if (!p[key] || p[key].score < score) p[key] = { seconds, errors, hints, score };
+    setPending(p);
+  }
+}
+
+function flushPending() {
+  const p = getPending();
+  const keys = Object.keys(p);
+  if (!keys.length) return;
+  setPending({});
+  keys.forEach((k) => Cloud.submit(k, p[k].seconds, p[k].errors, p[k].hints, p[k].score).catch(console.error));
 }
 
 let tab = "easy";
@@ -218,10 +400,14 @@ const render = (rows) =>
       li.textContent = r.text;
       if (r.empty) li.className = "empty";
       if (r.me) li.classList.add("me");
+      if (r.n) li.value = r.n;
       return li;
     }),
   );
 const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
+
+const keyOf = (which) => (which === "daily" ? "daily-" + today() : which);
+const rowText = (e) => e.name + " · " + e.score.toLocaleString() + " pts · " + formatTime(e.seconds);
 
 async function showScores(which) {
   tab = which;
@@ -233,16 +419,15 @@ async function showScores(which) {
   if (!ready) return render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   render([{ text: t("Cargando…"), empty: true }]);
   try {
-    const list = await Cloud.top(which);
+    const key = keyOf(which);
+    const list = await Cloud.top(key);
+    const rows = list.map((e) => ({ text: rowText(e), me: e.uid === Cloud.user?.uid }));
+    if (Cloud.user && !list.some((e) => e.uid === Cloud.user.uid)) {
+      const me = await Cloud.me(key);
+      if (me) rows.push({ text: rowText(me), me: true, n: me.rank });
+    }
     if (tab !== which) return;
-    render(
-      list.length
-        ? list.map((e) => ({
-            text: e.name + " · " + e.score.toLocaleString() + " pts · " + formatTime(e.seconds),
-            me: e.uid === Cloud.user?.uid,
-          }))
-        : none(),
-    );
+    render(rows.length ? rows : none());
   } catch (err) {
     console.error(err);
     if (tab === which) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
@@ -255,8 +440,10 @@ document.querySelectorAll("[data-tab]").forEach((b) => {
 
 // ========== Pantallas ==========
 function show(view) {
+  if (view !== "game" && !$("game").hidden) clearSave();
   for (const id of ["home", "levels", "game"]) $(id).hidden = id !== view;
   if (view !== "game") clearInterval(timer);
+  if (view === "home") refreshResume();
 }
 
 $("start").onclick = () => show("levels");
@@ -281,14 +468,36 @@ addEventListener("popstate", () => {
   leaveGame("levels");
 });
 
+function startGame(lv) {
+  level = lv;
+  show("game");
+  newGame();
+  history.pushState({ game: true }, ""); // para atrapar el botón "atrás"
+}
 document.querySelectorAll("[data-level]").forEach((b) => {
-  b.onclick = () => {
-    level = b.dataset.level;
-    show("game");
-    newGame();
-    history.pushState({ game: true }, ""); // para atrapar el botón "atrás" del navegador o del celular
-  };
+  b.onclick = () => startGame(b.dataset.level);
 });
+$("daily").onclick = () => startGame("daily");
+
+$("resume").onclick = () => {
+  const g = stored();
+  if (!g) return;
+  level = g.level;
+  dailyKey = g.dailyKey || null;
+  puzzle = g.puzzle;
+  solution = g.solution;
+  board = g.board;
+  errors = g.errors;
+  hints = g.hints || 0;
+  seconds = g.seconds;
+  hist = g.hist || [];
+  selected = -1;
+  show("game");
+  history.pushState({ game: true }, "");
+  startTimer();
+  draw();
+};
+refreshResume();
 
 $("scores").onclick = () => {
   showScores(level);
@@ -319,6 +528,7 @@ function refreshTexts() {
   $("themeBtn").setAttribute("aria-label", t("Cambiar tema"));
   $("langBtn").setAttribute("aria-label", t("Cambiar idioma"));
   $("accountBtn").setAttribute("aria-label", t("Cuenta"));
+  $("soundBtn").setAttribute("aria-label", t("Sonido"));
   if ($("scoresBox").open) showScores(tab);
 }
 refreshTexts();
@@ -340,6 +550,7 @@ function refreshAccount() {
   const C = window.Cloud;
   if (wasSignedIn && C && !C.user) signedOutEffect();
   wasSignedIn = !!C?.user;
+  if (C?.user) flushPending();
   const btn = $("accountBtn");
   const img = btn.querySelector("img");
   const photo = C?.user?.photo;
@@ -355,9 +566,29 @@ $("accountBtn").onclick = () => {
   const u = window.Cloud?.user;
   if (!u) return Cloud.signIn().catch(console.error);
   $("accName").textContent = u.name;
+  $("nick").placeholder = u.name.split(" ")[0];
+  $("nick").value = getNick();
   $("accountBox").showModal();
 };
 $("signOut").onclick = () => Cloud.signOut();
+
+const getNick = () => {
+  try {
+    return localStorage.getItem("nick") || "";
+  } catch {
+    return "";
+  }
+};
+// Al cerrar el diálogo se guarda el apodo y se actualiza en las tablas de nivel
+$("accountBox").addEventListener("close", () => {
+  const u = window.Cloud?.user;
+  const v = $("nick").value.trim().slice(0, 20);
+  if (!u || v === getNick()) return;
+  try {
+    v ? localStorage.setItem("nick", v) : localStorage.removeItem("nick");
+  } catch {}
+  Cloud.rename(v || u.name.split(" ")[0]).catch(console.error);
+});
 
 // ========== PWA: instalación y uso sin internet ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

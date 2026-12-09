@@ -1007,3 +1007,27 @@ dialog form button.red {
     animation: none;
   }
 }
+
+/* Apodo */
+dialog label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+#nick {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  background: var(--soft, #0001);
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+#nick:focus {
+  border-color: var(--c, #4f46e5);
+  outline: 0;
+}

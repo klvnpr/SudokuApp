@@ -45,6 +45,12 @@
 
   <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol>
 
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></symbol>
+
   <!-- Niveles -->
   <symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 13c0-4-3-6-7-6 0 4 2.5 6 7 6zM12 15c0-3 2.2-5 6-5 0 3-2 5-6 5z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></symbol>
@@ -78,7 +84,9 @@
   <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
   <h1>Sudoku</h1>
   <p>Pon a prueba tu mente</p>
+  <button id="resume" hidden><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Continuar partida</button>
   <button id="start"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Empezar a jugar</button>
+  <button id="daily"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Reto diario</button>
   <button id="scores"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Tabla</button>
   <button id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> Cómo jugar</button>
   <button id="install"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg> Instalar app</button>
@@ -117,6 +125,11 @@
   <section class="controls">
     <div id="pad"></div>
     <p id="msg" role="status"></p>
+    <div class="row">
+      <button id="undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg> Deshacer</button>
+      <button id="hint"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg> Pista (-150)</button>
+      <button id="soundBtn" aria-label="Sonido"><svg class="icon" aria-hidden="true"><use id="soundIcon" href="#i-sound"/></svg></button>
+    </div>
     <div class="row">
       <button id="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Atrás</button>
       <button id="new">Nuevo juego</button>
@@ -163,6 +176,8 @@
 <dialog id="accountBox">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> <span id="accName"></span></h2>
   <p>Tus puntuaciones se guardan en la tabla mundial.</p>
+  <label for="nick">Apodo en la tabla</label>
+  <input id="nick" maxlength="20" autocomplete="off">
   <form method="dialog" class="pair">
     <button>Cerrar</button>
     <button id="signOut" class="red">Cerrar sesión</button>
@@ -178,6 +193,7 @@
     <button class="blue" data-tab="medium"><svg aria-hidden="true"><use href="#i-target"/></svg><span>Medio</span></button>
     <button class="orange" data-tab="hard"><svg aria-hidden="true"><use href="#i-flame"/></svg><span>Difícil</span></button>
     <button class="red" data-tab="extreme"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span>Extremo</span></button>
+    <button class="purple" data-tab="daily"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span>Diario</span></button>
   </div>
   <ol id="list"></ol>
   <form method="dialog"><button>Cerrar</button></form>
