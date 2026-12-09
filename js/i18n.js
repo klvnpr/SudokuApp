@@ -53,7 +53,11 @@ const EN = {
   "Continuar partida": "Resume game",
   Diario: "Daily",
   Deshacer: "Undo",
+<<<<<<< HEAD
   Pista: "Hint",
+=======
+  "Pista (-150)": "Hint (-150)",
+>>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
   Sonido: "Sound",
   "Apodo en la tabla": "Leaderboard nickname",
   "Sesión cerrada": "Signed out",

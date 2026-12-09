@@ -237,10 +237,14 @@ function feedback(ok) {
     buzz(80);
   }
 }
+<<<<<<< HEAD
 const showSound = () => {
   $("soundIcon").setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
   $("soundBtn").classList.toggle("off", !soundOn);
 };
+=======
+const showSound = () => $("soundIcon").setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
+>>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
 $("soundBtn").onclick = () => {
   soundOn = !soundOn;
   try {

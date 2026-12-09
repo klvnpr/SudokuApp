@@ -1031,6 +1031,7 @@ dialog label {
   border-color: var(--c, #4f46e5);
   outline: 0;
 }
+<<<<<<< HEAD
 
 /* ========== Botones nuevos ========== */
 #undo,
@@ -1161,3 +1162,5 @@ dialog label {
     animation: none;
   }
 }
+=======
+>>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
