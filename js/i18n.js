@@ -48,16 +48,31 @@ const EN = {
   "Cambiar tema": "Change theme",
   "Cambiar idioma": "Change language",
   Cuenta: "Account",
+<<<<<<< HEAD
   "Sesión cerrada": "Signed out",
   "Las mejores puntuaciones de todos los jugadores.": "Best scores from all players.",
   "Inicia sesión para guardar tu puntuación": "Sign in to save your score",
+=======
+<<<<<<< HEAD
+  "Sesión cerrada": "Signed out",
+=======
+>>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
+  Mundial: "Global",
+  "Este dispositivo": "This device",
+  "Los mejores tiempos de todos los jugadores.": "Best times from all players.",
+>>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
   "Inicia sesión con Google para aparecer en la tabla.":
     "Sign in with Google to appear on the leaderboard.",
   "Cargando…": "Loading…",
   "No se pudo cargar la tabla": "Couldn't load the leaderboard",
   "Cerrar sesión": "Sign out",
+<<<<<<< HEAD
   "Tus puntuaciones se guardan en la tabla mundial.":
     "Your scores are saved to the global leaderboard.",
+=======
+  "Tus tiempos se guardan en la tabla mundial.":
+    "Your times are saved to the global leaderboard.",
+>>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 };
 
 let lang = navigator.language.startsWith("es") ? "es" : "en";
