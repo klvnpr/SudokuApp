@@ -8,33 +8,66 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<script>
+  try {
+    document.documentElement.dataset.theme =
+      localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+</script>
 </head>
 <body>
-<!-- Sprite de iconos -->
+
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-logo" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#4f46e5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="#fff" stroke-width="1.2"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="#fbbf24"/><circle cx="6" cy="6" r="1.4" fill="#fff"/><circle cx="18" cy="18" r="1.4" fill="#fff"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
-  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v5M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-error" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-norepeat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 12V5a2 2 0 014 0v6l5 1.5c1 .3 1.5 1 1.3 2L18 21h-7l-5-6c-1-1.500 1-3 3-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-norepeat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 5.6l12.8 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 13V5a2 2 0 014 0v6l5 1.5a2 2 0 011.4 2.3L18.5 21H11l-5-6c-1-1.5 1-3 3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:3.5"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-add" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v5M8 20h8"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+  <symbol id="i-norepeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V5a2 2 0 014 0v6l5 1.5a2 2 0 011.4 2.3L18.5 21H11l-5-6c-1-1.5 1-3 3-1"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7 10l5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></symbol>
+
+  <!-- Encabezado -->
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/></symbol>
+
+  <!-- Niveles -->
+  <symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 13c0-4-3-6-7-6 0 4 2.5 6 7 6zM12 15c0-3 2.2-5 6-5 0 3-2 5-6 5z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 007-7c0-3-1.5-5-3-7-.5 2-1.5 3-3 3 0-3-1-5-4-7 0 4-4 6-4 11a7 7 0 007 7z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
 </svg>
 
-<section id="home">
-  <div class="languages">
-    <button data-lang="es">Español</button>
-    <button data-lang="en">English</button>
+
+<header class="topbar">
+  <button id="brand" class="brand" aria-label="Inicio">
+    <svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg>
+    <span>Sudoku</span>
+  </button>
+  <div class="actions">
+    <button id="langBtn" class="round pill" aria-label="Cambiar idioma">
+      <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><b>EN</b>
+    </button>
+    <button id="themeBtn" class="round" aria-label="Cambiar tema">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
   </div>
+</header>
+
+
+<section id="home">
   <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
   <h1>Sudoku</h1>
   <p>Pon a prueba tu mente</p>
@@ -43,6 +76,55 @@
   <button id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> Cómo jugar</button>
   <button id="install"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg> Instalar app</button>
 </section>
+
+
+<section id="levels" hidden>
+  <h2>Elige el nivel</h2>
+  <button class="level green" data-level="easy">
+    <svg class="badge" aria-hidden="true"><use href="#i-sprout"/></svg>
+    <span><b>Fácil</b><small>Para empezar</small></span>
+  </button>
+  <button class="level blue" data-level="medium">
+    <svg class="badge" aria-hidden="true"><use href="#i-target"/></svg>
+    <span><b>Medio</b><small>Un buen reto</small></span>
+  </button>
+  <button class="level orange" data-level="hard">
+    <svg class="badge" aria-hidden="true"><use href="#i-flame"/></svg>
+    <span><b>Difícil</b><small>Solo para expertos</small></span>
+  </button>
+  <button class="level red" data-level="extreme">
+    <svg class="badge" aria-hidden="true"><use href="#i-bolt"/></svg>
+    <span><b>Extremo</b><small>Casi sin pistas</small></span>
+  </button>
+  <button id="levelsBack"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Atrás</button>
+</section>
+
+
+<main id="game" hidden>
+  <div class="hud">
+    <span class="chip" id="chip"><svg class="icon" aria-hidden="true"><use id="chipIcon" href="#i-sprout"/></svg> <b id="chipName"></b></span>
+    <span class="chip neutral"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> <b id="time">0:00</b></span>
+    <span class="chip neutral"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg> <b id="errors">0</b></span>
+  </div>
+  <div id="board"></div>
+  <section class="controls">
+    <div id="pad"></div>
+    <p id="msg" role="status"></p>
+    <div class="row">
+      <button id="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Atrás</button>
+      <button id="new">Nuevo juego</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirmBox">
+  <h2>¿Salir de la partida?</h2>
+  <p>Perderás tu progreso.</p>
+  <form method="dialog" class="pair">
+    <button>Seguir jugando</button>
+    <button id="leave" class="red">Salir</button>
+  </form>
+</dialog>
 
 <dialog id="installBox">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg> Instalar app</h2>
@@ -74,6 +156,12 @@
 <dialog id="scoresBox">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores tiempos</h2>
   <p>Por ahora, solo los de este dispositivo.</p>
+  <div class="tabs">
+    <button class="green" data-tab="easy"><svg aria-hidden="true"><use href="#i-sprout"/></svg><span>Fácil</span></button>
+    <button class="blue" data-tab="medium"><svg aria-hidden="true"><use href="#i-target"/></svg><span>Medio</span></button>
+    <button class="orange" data-tab="hard"><svg aria-hidden="true"><use href="#i-flame"/></svg><span>Difícil</span></button>
+    <button class="red" data-tab="extreme"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span>Extremo</span></button>
+  </div>
   <ol id="list"></ol>
   <form method="dialog"><button>Cerrar</button></form>
 </dialog>
@@ -105,22 +193,6 @@
   <form method="dialog"><button>Entendido</button></form>
 </dialog>
 
-<main hidden>
-  <header>
-    <button id="back"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Inicio</button>
-    <h1>Sudoku</h1>
-    <div class="stats">
-      <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> <b id="time">0:00</b></span>
-      <span><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg> <b id="errors">0</b></span>
-    </div>
-  </header>
-  <div id="board"></div>
-  <section class="controls">
-    <div id="pad"></div>
-    <p id="msg" role="status"></p>
-    <button id="new">Nuevo juego</button>
-  </section>
-</main>
 <script src="js/i18n.js"></script>
 <script src="js/script.js"></script>
 </body>

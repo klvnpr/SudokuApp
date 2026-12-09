@@ -1,5 +1,5 @@
-// Cambia la versión cada vez que publiques cambios
-const CACHE = "sudoku-v4";
+
+const CACHE = "sudoku-v6";
 const FILES = [
   "./",
   "index.html",
