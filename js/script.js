@@ -212,28 +212,64 @@ function saveScore() {
   try {
     localStorage.setItem("scores2", JSON.stringify(all));
   } catch {}
+  // Si hay sesión de Google, también va a la tabla mundial
+  window.Cloud?.submit?.(level, seconds, errors)?.catch(console.error);
 }
 
 let tab = "easy";
 
-function showScores(which) {
-  tab = which;
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    b.setAttribute("aria-selected", b.dataset.tab === tab);
-  });
-  const list = loadScores()[tab] || [];
-  const rows = list.length
-    ? list.map(formatTime)
-    : [t("Aún no hay partidas ganadas")];
+let source = "global";
+const useCloud = () => source === "global" && !!window.Cloud?.ready;
+
+const render = (rows) =>
   $("list").replaceChildren(
-    ...rows.map((text) => {
+    ...rows.map((r) => {
       const li = document.createElement("li");
-      li.textContent = text;
-      if (!list.length) li.className = "empty";
+      li.textContent = r.text;
+      if (r.empty) li.className = "empty";
+      if (r.me) li.classList.add("me");
       return li;
     }),
   );
+const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
+
+async function showScores(which) {
+  tab = which;
+  const cloud = useCloud();
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    b.setAttribute("aria-selected", b.dataset.tab === tab);
+  });
+  document.querySelectorAll("[data-src]").forEach((b) => {
+    b.setAttribute("aria-selected", b.dataset.src === (cloud ? "global" : "local"));
+  });
+  $("noteGlobal").hidden = !cloud;
+  $("noteLocal").hidden = cloud;
+  $("noteLogin").hidden = !(cloud && !Cloud.user);
+  if (!cloud) {
+    const list = loadScores()[tab] || [];
+    return render(list.length ? list.map((s) => ({ text: formatTime(s) })) : none());
+  }
+  render([{ text: t("Cargando…"), empty: true }]);
+  try {
+    const list = await Cloud.top(which);
+    if (tab !== which || !useCloud()) return;
+    render(
+      list.length
+        ? list.map((e) => ({ text: e.name + " · " + formatTime(e.time), me: e.uid === Cloud.user?.uid }))
+        : none(),
+    );
+  } catch (err) {
+    console.error(err);
+    if (tab === which) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
+  }
 }
+
+document.querySelectorAll("[data-src]").forEach((b) => {
+  b.onclick = () => {
+    source = b.dataset.src;
+    showScores(tab);
+  };
+});
 
 document.querySelectorAll("[data-tab]").forEach((b) => {
   b.onclick = () => showScores(b.dataset.tab);
@@ -296,9 +332,33 @@ function refreshTexts() {
   $("brand").setAttribute("aria-label", t("Inicio"));
   $("themeBtn").setAttribute("aria-label", t("Cambiar tema"));
   $("langBtn").setAttribute("aria-label", t("Cambiar idioma"));
+  $("accountBtn").setAttribute("aria-label", t("Cuenta"));
   if ($("scoresBox").open) showScores(tab);
 }
 refreshTexts();
+
+// ========== Cuenta de Google ==========
+function refreshAccount() {
+  const C = window.Cloud;
+  const btn = $("accountBtn");
+  const img = btn.querySelector("img");
+  const photo = C?.user?.photo;
+  btn.hidden = !C?.enabled;
+  $("srcTabs").hidden = !C?.enabled;
+  if (photo) img.src = photo;
+  img.style.display = photo ? "" : "none";
+  btn.querySelector("svg").style.display = photo ? "none" : "";
+  if ($("scoresBox").open) showScores(tab);
+}
+addEventListener("cloud-user", refreshAccount);
+
+$("accountBtn").onclick = () => {
+  const u = window.Cloud?.user;
+  if (!u) return Cloud.signIn().catch(console.error);
+  $("accName").textContent = u.name;
+  $("accountBox").showModal();
+};
+$("signOut").onclick = () => Cloud.signOut();
 
 // ========== PWA: instalación y uso sin internet ==========
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

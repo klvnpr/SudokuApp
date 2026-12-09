@@ -50,6 +50,17 @@ const EN = {
   Salir: "Leave",
   "Cambiar tema": "Change theme",
   "Cambiar idioma": "Change language",
+  Cuenta: "Account",
+  Mundial: "Global",
+  "Este dispositivo": "This device",
+  "Los mejores tiempos de todos los jugadores.": "Best times from all players.",
+  "Inicia sesión con Google para aparecer en la tabla.":
+    "Sign in with Google to appear on the leaderboard.",
+  "Cargando…": "Loading…",
+  "No se pudo cargar la tabla": "Couldn't load the leaderboard",
+  "Cerrar sesión": "Sign out",
+  "Tus tiempos se guardan en la tabla mundial.":
+    "Your times are saved to the global leaderboard.",
 };
 
 let lang = navigator.language.startsWith("es") ? "es" : "en";
