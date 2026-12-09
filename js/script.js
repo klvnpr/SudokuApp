@@ -100,8 +100,11 @@ function newGame() {
   startTimer();
   draw();
   saveGame();
+<<<<<<< HEAD
   // Con sesión iniciada, el servidor anota la hora de inicio (la usan las reglas de Firestore)
   if (window.Cloud?.user) Cloud.start().catch(console.error);
+=======
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 }
 
 const won = () => board.every((v, i) => v === solution[i]);
@@ -345,6 +348,7 @@ const calcScore = () => {
 function winText() {
   let s = t("¡Ganaste!") + " " + calcScore().toLocaleString() + " pts";
   if (window.Cloud?.ready && !Cloud.user)
+<<<<<<< HEAD
     s += " · " + t("Inicia sesión antes de jugar para guardar tu puntuación");
   return s;
 }
@@ -354,6 +358,40 @@ function winText() {
 function saveScore() {
   const game = { mode: level, seconds, errors, hints, score: calcScore() };
   if (window.Cloud?.user) Cloud.submit(game).catch(console.error);
+=======
+    s += " · " + t("Inicia sesión para guardar tu puntuación");
+  return s;
+}
+
+// Sin sesión, la mejor partida queda pendiente y se envía al iniciar sesión
+const getPending = () => {
+  try {
+    return JSON.parse(localStorage.getItem("pending")) || {};
+  } catch {
+    return {};
+  }
+};
+const setPending = (p) => {
+  try {
+    localStorage.setItem("pending", JSON.stringify(p));
+  } catch {}
+};
+
+function saveScore() {
+  const game = { mode: level, seconds, errors, hints, score: calcScore() };
+  if (window.Cloud?.user) Cloud.submit(game).catch(console.error);
+  else if (window.Cloud?.enabled) {
+    const p = getPending();
+    if (!p.mode || p.score < game.score) setPending(game);
+  }
+}
+
+function flushPending() {
+  const p = getPending();
+  if (!p.mode) return;
+  setPending({});
+  Cloud.submit(p).catch(console.error);
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 }
 
 const render = (rows) =>
@@ -502,6 +540,10 @@ function refreshAccount() {
   const C = window.Cloud;
   if (wasSignedIn && C && !C.user) signedOutEffect();
   wasSignedIn = !!C?.user;
+<<<<<<< HEAD
+=======
+  if (C?.user) flushPending();
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
   const btn = $("accountBtn");
   const img = btn.querySelector("img");
   const photo = C?.user?.photo;

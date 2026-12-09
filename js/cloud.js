@@ -43,6 +43,7 @@ if (Cloud.enabled) {
     // Una sola entrada por jugador: su mejor partida de cualquier nivel.
     // Solo se reemplaza si la nueva puntuación es mayor.
     const entry = (uid) => F.doc(db, "ranking", "global", "entries", uid);
+<<<<<<< HEAD
     const start = (uid) => F.doc(db, "ranking", "global", "starts", uid);
     const entries = () => F.collection(db, "ranking", "global", "entries");
 
@@ -53,6 +54,10 @@ if (Cloud.enabled) {
       if (u) await F.setDoc(start(u.uid), { startedAt: F.serverTimestamp() });
     };
 
+=======
+    const entries = () => F.collection(db, "ranking", "global", "entries");
+
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
     Cloud.submit = async ({ mode, seconds, errors, hints, score }) => {
       const u = auth.currentUser;
       if (!u) return false;

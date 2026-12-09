@@ -4,6 +4,7 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 
 ## Features
 
+<<<<<<< HEAD
 - Four difficulty levels (Easy, Medium, Hard and Extreme) plus a **daily challenge**: everyone gets the same board each day
 - Randomly generated puzzles with a single solution
 - Timer (paused while the tab is hidden), mistake counter and hints (each hint costs 150 points)
@@ -36,12 +37,30 @@ The same values are in `js/script.js` (`LEVELS`) and in `firestore.rules`. If yo
 ## How to play
 
 Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 1 to 9 without repeats. Tap an empty cell, then tap a number (or use the keyboard).
+=======
+- Four difficulty levels: Easy, Medium, Hard and Extreme
+- Randomly generated puzzles with a single solution
+- Timer and mistake counter
+- Highlighting of the selected row, column, box and matching numbers
+- Light and dark themes (follows your device by default)
+- Animated header and custom SVG icons
+- Responsive layout for portrait and landscape
+- Global points leaderboard per level (Google sign-in): level base points + time bonus − 100 per mistake − 150 per hint, plus a daily challenge
+- Installable Progressive Web App (PWA) with offline support
+
+The interface is available in Spanish and English.
+
+## How to play
+
+Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 1 to 9 without repeats. Tap an empty cell, then tap a number.
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 
 ## Project structure
 
 ```
 ├── index.html
 ├── manifest.json
+<<<<<<< HEAD
 ├── sw.js               # service worker (offline cache)
 ├── firestore.rules     # security rules for the leaderboard
 ├── css/style.css
@@ -50,6 +69,11 @@ Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 
 │   ├── i18n.js         # Spanish / English texts
 │   ├── cloud.js        # Google sign-in and leaderboard (Firebase)
 │   └── firebase-config.js
+=======
+├── sw.js
+├── css/style.css
+├── js/            # script.js, i18n.js
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
 └── icons/
 ```
 
@@ -78,6 +102,7 @@ After changing any file, bump the `CACHE` version in `sw.js` so installed apps g
 
 ## Online leaderboard (optional)
 
+<<<<<<< HEAD
 Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules` (Firebase console → Firestore → Rules). Without it, the game still works but scores are not saved.
 
 You must publish the rules again every time `firestore.rules` changes.
@@ -98,3 +123,10 @@ This stops fake scores written from the console, but it cannot check that the pu
 
 - Pencil notes and undo
 - Server-side validation of scores (Cloud Functions, Firebase Blaze plan)
+=======
+Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules`. Without it, the game still works but scores are not saved.
+
+## Roadmap
+
+- Save the game in progress
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73

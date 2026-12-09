@@ -4,11 +4,19 @@ service cloud.firestore {
 
     function cfg(mode) {
       return {
+<<<<<<< HEAD
         'easy':    {'base': 1000, 'par': 600,  'rate': 1, 'min': 60},
         'medium':  {'base': 2000, 'par': 900,  'rate': 2, 'min': 90},
         'hard':    {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120},
         'extreme': {'base': 5000, 'par': 1500, 'rate': 4, 'min': 150},
         'daily':   {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120}
+=======
+        'easy':    {'base': 1000, 'par': 600,  'rate': 1},
+        'medium':  {'base': 2000, 'par': 900,  'rate': 2},
+        'hard':    {'base': 3000, 'par': 1200, 'rate': 3},
+        'extreme': {'base': 5000, 'par': 1500, 'rate': 4},
+        'daily':   {'base': 3000, 'par': 1200, 'rate': 3}
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
       }[mode];
     }
 
@@ -20,6 +28,7 @@ service cloud.firestore {
       return s > 0 ? s : 0;
     }
 
+<<<<<<< HEAD
     // Hora de inicio de la partida, anotada con el reloj del servidor
     function startPath(uid) {
       return /databases/$(database)/documents/ranking/global/starts/$(uid);
@@ -42,6 +51,8 @@ service cloud.firestore {
         && request.resource.data.startedAt == request.time;
     }
 
+=======
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
     // Tabla global: una sola entrada por jugador, su mejor partida de cualquier nivel
     match /ranking/global/entries/{uid} {
       allow read: if true;
@@ -57,7 +68,10 @@ service cloud.firestore {
         && request.resource.data.score is int
         && request.resource.data.score == expected(request.resource.data)
         && request.resource.data.updatedAt == request.time
+<<<<<<< HEAD
         && realTime(uid, request.resource.data)
+=======
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
         && (resource == null || request.resource.data.score > resource.data.score);
       // Cambiar solo el apodo
       allow update: if request.auth != null

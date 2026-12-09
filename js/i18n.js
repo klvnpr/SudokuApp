@@ -56,8 +56,12 @@ const EN = {
   "Apodo en la tabla": "Leaderboard nickname",
   "Sesión cerrada": "Signed out",
   "Mejor partida de cada jugador, de cualquier nivel.": "Each player's best game, from any level.",
+<<<<<<< HEAD
   "Inicia sesión antes de jugar para guardar tu puntuación":
     "Sign in before playing to save your score",
+=======
+  "Inicia sesión para guardar tu puntuación": "Sign in to save your score",
+>>>>>>> c378ac1d81eecedec9c4ad00d767ddbc02498b73
   "Inicia sesión con Google para aparecer en la tabla.":
     "Sign in with Google to appear on the leaderboard.",
   "Cargando…": "Loading…",
