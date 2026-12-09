@@ -1,9 +1,5 @@
 
-<<<<<<< HEAD
 const CACHE = "sudoku-v18";
-=======
-const CACHE = "sudoku-v17";
->>>>>>> cad499ec34e7855f1ce88a19a0622ae1c20dbc7e
 const FILES = [
   "./",
   "index.html",

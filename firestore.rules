@@ -71,11 +71,7 @@ service cloud.firestore {
         && request.resource.data.score == expected(request.resource.data)
         && request.resource.data.updatedAt == request.time
         && realTime(uid, request.resource.data)
-<<<<<<< HEAD
         && (resource == null || !('score' in resource.data) || request.resource.data.score > resource.data.score);
-=======
-        && (resource == null || request.resource.data.score > resource.data.score);
->>>>>>> cad499ec34e7855f1ce88a19a0622ae1c20dbc7e
       // Cambiar solo el apodo
       allow update: if request.auth != null
         && request.auth.uid == uid
