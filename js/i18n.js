@@ -51,7 +51,10 @@ const EN = {
   "Cambiar tema": "Change theme",
   "Cambiar idioma": "Change language",
   Cuenta: "Account",
+<<<<<<< HEAD
   "Sesión cerrada": "Signed out",
+=======
+>>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
   Mundial: "Global",
   "Este dispositivo": "This device",
   "Los mejores tiempos de todos los jugadores.": "Best times from all players.",

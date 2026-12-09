@@ -338,6 +338,7 @@ function refreshTexts() {
 refreshTexts();
 
 // ========== Cuenta de Google ==========
+<<<<<<< HEAD
 let wasSignedIn = false;
 function signedOutEffect() {
   const btn = $("accountBtn");
@@ -354,6 +355,10 @@ function refreshAccount() {
   const C = window.Cloud;
   if (wasSignedIn && C && !C.user) signedOutEffect();
   wasSignedIn = !!C?.user;
+=======
+function refreshAccount() {
+  const C = window.Cloud;
+>>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
   const btn = $("accountBtn");
   const img = btn.querySelector("img");
   const photo = C?.user?.photo;

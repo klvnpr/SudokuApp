@@ -954,6 +954,7 @@ dialog form button.red {
 #list li.me {
   font-weight: 800;
 }
+<<<<<<< HEAD
 
 /* Animación al cerrar sesión */
 .round.bye {
@@ -1007,3 +1008,5 @@ dialog form button.red {
     animation: none;
   }
 }
+=======
+>>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
