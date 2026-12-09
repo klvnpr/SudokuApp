@@ -1165,3 +1165,82 @@ dialog label {
   font-weight: 700;
   opacity: 0.8;
 }
+
+/* ========== Botones de abajo: alineados al ancho del teclado ========== */
+#msg:empty {
+  display: none;
+}
+
+.controls .row {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+}
+
+.controls .row.tools {
+  grid-template-columns: 1fr 56px;
+}
+
+.controls .row.nav {
+  grid-template-columns: 1fr 1fr;
+}
+
+.controls #hint,
+.controls #soundBtn,
+.controls #back,
+.controls #new {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 14px;
+}
+
+.controls #back:hover,
+.controls #new:hover {
+  transform: translateY(-2px);
+}
+
+.controls #back:active,
+.controls #new:active {
+  transform: scale(0.96);
+}
+
+.controls #new {
+  box-shadow: 0 4px 0 #3730a3;
+}
+
+.controls #new:active {
+  box-shadow: 0 0 0 #3730a3;
+  transform: translateY(4px);
+}
+
+.controls #back svg,
+.controls #new svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  .controls #hint,
+  .controls #soundBtn,
+  .controls #back,
+  .controls #new {
+    min-height: 42px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 700px) {
+  .controls #hint,
+  .controls #soundBtn,
+  .controls #back,
+  .controls #new {
+    min-height: 34px;
+    padding: 0 10px;
+  }
+}
