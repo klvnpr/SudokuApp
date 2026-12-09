@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function cfg(mode) {
+      return {
+        'easy':    {'base': 1000, 'par': 600,  'rate': 1, 'min': 60},
+        'medium':  {'base': 2000, 'par': 900,  'rate': 2, 'min': 90},
+        'hard':    {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120},
+        'extreme': {'base': 5000, 'par': 1500, 'rate': 4, 'min': 150},
+        'daily':   {'base': 3000, 'par': 1200, 'rate': 3, 'min': 120}
+      }[mode];
+    }
+
+    // base + extra por segundo bajo el tiempo de referencia - 100 por error - 150 por pista
+    function expected(d) {
+      let c = cfg(d.mode);
+      let bonus = d.seconds < c.par ? (c.par - d.seconds) * c.rate : 0;
+      let s = c.base + bonus - d.errors * 100 - d.hints * 150;
+      return s > 0 ? s : 0;
+    }
+
+    // Hora de inicio de la partida, anotada con el reloj del servidor
+    function startPath(uid) {
+      return /databases/$(database)/documents/ranking/global/starts/$(uid);
+    }
+
+    // Ya pasó al menos el tiempo mínimo del nivel desde el inicio anotado, y el tiempo
+    // declarado no supera el real (10 s de margen por la latencia al anotar el inicio)
+    function realTime(uid, d) {
+      return exists(startPath(uid))
+        && d.seconds >= cfg(d.mode).min
+        && request.time - get(startPath(uid)).data.startedAt >= duration.value(cfg(d.mode).min, 's')
+        && request.time - get(startPath(uid)).data.startedAt >= duration.value(d.seconds - 10, 's');
+    }
+
+    // Marca de inicio: una por jugador, siempre con la hora del servidor
+    match /ranking/global/starts/{uid} {
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['startedAt'])
+        && request.resource.data.startedAt == request.time;
+    }
+
+    // Tabla global: una sola entrada por jugador, su mejor partida de cualquier nivel
+    match /ranking/global/entries/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'score', 'mode', 'seconds', 'errors', 'hints', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.mode in ['easy', 'medium', 'hard', 'extreme', 'daily']
+        && request.resource.data.seconds is int
+        && request.resource.data.seconds >= 20 && request.resource.data.seconds <= 86400
+        && request.resource.data.errors is int && request.resource.data.errors >= 0
+        && request.resource.data.hints is int && request.resource.data.hints >= 0 && request.resource.data.hints <= 81
+        && request.resource.data.score is int
+        && request.resource.data.score == expected(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && realTime(uid, request.resource.data)
+        && (resource == null || request.resource.data.score > resource.data.score);
+      // Cambiar solo el apodo
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && resource != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow delete: if false;
+    }
+  }
+}
