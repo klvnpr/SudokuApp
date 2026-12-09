@@ -1031,10 +1031,8 @@ dialog label {
   border-color: var(--c, #4f46e5);
   outline: 0;
 }
-<<<<<<< HEAD
 
 /* ========== Botones nuevos ========== */
-#undo,
 #hint,
 #soundBtn {
   display: inline-flex;
@@ -1057,7 +1055,6 @@ dialog label {
     filter 0.2s;
 }
 
-#undo svg,
 #hint svg,
 #soundBtn svg {
   width: 22px;
@@ -1065,17 +1062,10 @@ dialog label {
   filter: drop-shadow(0 1px 1px #0003);
 }
 
-#undo:active,
 #hint:active,
 #soundBtn:active {
   transform: translateY(4px);
   box-shadow: 0 0 0 var(--edge);
-}
-
-#undo {
-  --g1: #3b82f6;
-  --g2: #6366f1;
-  --edge: #3730a3;
 }
 
 #hint {
@@ -1162,5 +1152,16 @@ dialog label {
     animation: none;
   }
 }
-=======
->>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
+
+/* Cuadro de puntos en juego */
+.chip.pts {
+  color: #78350f;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+}
+
+.chip.pts small {
+  font-size: 0.7em;
+  font-weight: 700;
+  opacity: 0.8;
+}

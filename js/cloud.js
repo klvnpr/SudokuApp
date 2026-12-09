@@ -40,39 +40,39 @@ if (Cloud.enabled) {
     };
     Cloud.signOut = () => A.signOut(auth);
 
-    // Una entrada por jugador y modo (nivel o reto diario): solo se reemplaza si mejora
-    Cloud.submit = async (key, seconds, errors, hints, score) => {
+    // Una sola entrada por jugador: su mejor partida de cualquier nivel.
+    // Solo se reemplaza si la nueva puntuación es mayor.
+    const entry = (uid) => F.doc(db, "ranking", "global", "entries", uid);
+    const entries = () => F.collection(db, "ranking", "global", "entries");
+
+    Cloud.submit = async ({ mode, seconds, errors, hints, score }) => {
       const u = auth.currentUser;
       if (!u) return false;
-      const ref = F.doc(db, "ranking", key, "entries", u.uid);
-      const old = await F.getDoc(ref);
+      const old = await F.getDoc(entry(u.uid));
       if (old.exists() && old.data().score >= score) return false;
-      await F.setDoc(ref, { name: nameOf(u), score, seconds, errors, hints, updatedAt: F.serverTimestamp() });
+      await F.setDoc(entry(u.uid), { name: nameOf(u), score, mode, seconds, errors, hints, updatedAt: F.serverTimestamp() });
       return true;
     };
 
-    Cloud.top = async (key) => {
-      const q = F.query(F.collection(db, "ranking", key, "entries"), F.orderBy("score", "desc"), F.limit(10));
+    Cloud.top = async () => {
+      const q = F.query(entries(), F.orderBy("score", "desc"), F.limit(10));
       return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
     };
 
     // Tu entrada y tu posición (para cuando no estás en el top 10)
-    Cloud.me = async (key) => {
+    Cloud.me = async () => {
       const u = auth.currentUser;
       if (!u) return null;
-      const col = F.collection(db, "ranking", key, "entries");
-      const snap = await F.getDoc(F.doc(col, u.uid));
+      const snap = await F.getDoc(entry(u.uid));
       if (!snap.exists()) return null;
       const d = snap.data();
-      const n = (await F.getCountFromServer(F.query(col, F.where("score", ">", d.score)))).data().count;
+      const n = (await F.getCountFromServer(F.query(entries(), F.where("score", ">", d.score)))).data().count;
       return { ...d, rank: n + 1 };
     };
 
     Cloud.rename = async (name) => {
       const u = auth.currentUser;
-      if (!u) return;
-      await Promise.all(["easy", "medium", "hard", "extreme"].map((l) =>
-        F.updateDoc(F.doc(db, "ranking", l, "entries", u.uid), { name }).catch(() => {})));
+      if (u) await F.updateDoc(entry(u.uid), { name }).catch(() => {});
     };
 
     Cloud.ready = true;

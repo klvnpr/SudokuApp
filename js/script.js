@@ -12,7 +12,7 @@ const LEVELS = {
 
 let level = "easy";
 let puzzle, solution, board, selected, errors, seconds, timer;
-let hints = 0, hist = [], dailyKey = null, acc = 0, startAt = 0, rand = Math.random;
+let hints = 0, dailyKey = null, acc = 0, startAt = 0, rand = Math.random;
 
 const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) {
@@ -96,7 +96,6 @@ function newGame() {
   selected = -1;
   errors = 0;
   hints = 0;
-  hist = [];
   seconds = 0;
   startTimer();
   draw();
@@ -144,6 +143,7 @@ function draw() {
   });
   $("board").classList.toggle("won", won());
   $("errors").textContent = errors;
+  $("pts").textContent = calcScore().toLocaleString();
   $("msg").textContent = won() ? winText() : "";
   updateChip();
 }
@@ -198,7 +198,7 @@ const stored = () => {
 function saveGame() {
   if ($("game").hidden || won()) return;
   try {
-    localStorage.setItem(SAVE, JSON.stringify({ level, dailyKey, puzzle, solution, board, errors, hints, seconds, hist }));
+    localStorage.setItem(SAVE, JSON.stringify({ level, dailyKey, puzzle, solution, board, errors, hints, seconds }));
   } catch {}
 }
 function clearSave() {
@@ -237,14 +237,10 @@ function feedback(ok) {
     buzz(80);
   }
 }
-<<<<<<< HEAD
 const showSound = () => {
   $("soundIcon").setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
   $("soundBtn").classList.toggle("off", !soundOn);
 };
-=======
-const showSound = () => $("soundIcon").setAttribute("href", soundOn ? "#i-sound" : "#i-mute");
->>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
 $("soundBtn").onclick = () => {
   soundOn = !soundOn;
   try {
@@ -264,15 +260,6 @@ function finish() {
   buzz([60, 40, 60]);
 }
 
-$("undo").onclick = () => {
-  const h = hist.pop();
-  if (!h || $("game").hidden || won()) return;
-  board[h.i] = h.v;
-  selected = h.i;
-  draw();
-  saveGame();
-};
-
 // Pista: revela la casilla elegida (o una al azar) y resta 150 puntos
 $("hint").onclick = () => {
   if ($("game").hidden || won()) return;
@@ -285,7 +272,6 @@ $("hint").onclick = () => {
   hints++;
   board[i] = solution[i];
   selected = i;
-  hist = hist.filter((h) => h.i !== i);
   if (won()) finish();
   draw();
   const cell = $("board").children[i];
@@ -305,10 +291,6 @@ function play(n) {
   )
     return;
   if (n && n !== board[selected] && n !== solution[selected]) errors++;
-  if (n !== board[selected]) {
-    hist.push({ i: selected, v: board[selected] });
-    if (hist.length > 200) hist.shift();
-  }
   board[selected] = n;
   if (won()) finish();
   draw();
@@ -365,7 +347,7 @@ function winText() {
   return s;
 }
 
-// Sin sesión, el mejor resultado queda pendiente y se envía al iniciar sesión
+// Sin sesión, la mejor partida queda pendiente y se envía al iniciar sesión
 const getPending = () => {
   try {
     return JSON.parse(localStorage.getItem("pending")) || {};
@@ -380,25 +362,20 @@ const setPending = (p) => {
 };
 
 function saveScore() {
-  const key = dailyKey || level;
-  const score = calcScore();
-  if (window.Cloud?.user) Cloud.submit(key, seconds, errors, hints, score).catch(console.error);
+  const game = { mode: level, seconds, errors, hints, score: calcScore() };
+  if (window.Cloud?.user) Cloud.submit(game).catch(console.error);
   else if (window.Cloud?.enabled) {
     const p = getPending();
-    if (!p[key] || p[key].score < score) p[key] = { seconds, errors, hints, score };
-    setPending(p);
+    if (!p.mode || p.score < game.score) setPending(game);
   }
 }
 
 function flushPending() {
   const p = getPending();
-  const keys = Object.keys(p);
-  if (!keys.length) return;
+  if (!p.mode) return;
   setPending({});
-  keys.forEach((k) => Cloud.submit(k, p[k].seconds, p[k].errors, p[k].hints, p[k].score).catch(console.error));
+  Cloud.submit(p).catch(console.error);
 }
-
-let tab = "easy";
 
 const render = (rows) =>
   $("list").replaceChildren(
@@ -413,37 +390,27 @@ const render = (rows) =>
   );
 const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
 
-const keyOf = (which) => (which === "daily" ? "daily-" + today() : which);
-const rowText = (e) => e.name + " · " + e.score.toLocaleString() + " pts · " + formatTime(e.seconds);
+const rowText = (e) =>
+  e.name + " · " + e.score.toLocaleString() + " pts" + (LEVELS[e.mode] ? " · " + t(LEVELS[e.mode].name) : "");
 
-async function showScores(which) {
-  tab = which;
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    b.setAttribute("aria-selected", b.dataset.tab === tab);
-  });
+async function showScores() {
   const ready = !!window.Cloud?.ready;
   $("noteLogin").hidden = !(ready && !Cloud.user);
   if (!ready) return render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   render([{ text: t("Cargando…"), empty: true }]);
   try {
-    const key = keyOf(which);
-    const list = await Cloud.top(key);
+    const list = await Cloud.top();
     const rows = list.map((e) => ({ text: rowText(e), me: e.uid === Cloud.user?.uid }));
     if (Cloud.user && !list.some((e) => e.uid === Cloud.user.uid)) {
-      const me = await Cloud.me(key);
+      const me = await Cloud.me();
       if (me) rows.push({ text: rowText(me), me: true, n: me.rank });
     }
-    if (tab !== which) return;
     render(rows.length ? rows : none());
   } catch (err) {
     console.error(err);
-    if (tab === which) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
+    render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   }
 }
-
-document.querySelectorAll("[data-tab]").forEach((b) => {
-  b.onclick = () => showScores(b.dataset.tab);
-});
 
 // ========== Pantallas ==========
 function show(view) {
@@ -497,7 +464,6 @@ $("resume").onclick = () => {
   errors = g.errors;
   hints = g.hints || 0;
   seconds = g.seconds;
-  hist = g.hist || [];
   selected = -1;
   show("game");
   history.pushState({ game: true }, "");
@@ -507,7 +473,7 @@ $("resume").onclick = () => {
 refreshResume();
 
 $("scores").onclick = () => {
-  showScores(level);
+  showScores();
   $("scoresBox").showModal();
 };
 $("help").onclick = () => $("helpBox").showModal();
@@ -536,7 +502,7 @@ function refreshTexts() {
   $("langBtn").setAttribute("aria-label", t("Cambiar idioma"));
   $("accountBtn").setAttribute("aria-label", t("Cuenta"));
   $("soundBtn").setAttribute("aria-label", t("Sonido"));
-  if ($("scoresBox").open) showScores(tab);
+  if ($("scoresBox").open) showScores();
 }
 refreshTexts();
 
@@ -565,7 +531,7 @@ function refreshAccount() {
   if (photo) img.src = photo;
   img.style.display = photo ? "" : "none";
   btn.querySelector("svg").style.display = photo ? "none" : "";
-  if ($("scoresBox").open) showScores(tab);
+  if ($("scoresBox").open) showScores();
 }
 addEventListener("cloud-user", refreshAccount);
 

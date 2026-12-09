@@ -12,32 +12,28 @@ service cloud.firestore {
       }[mode];
     }
 
-    function validKey(level) {
-      return level in ['easy', 'medium', 'hard', 'extreme']
-        || level.matches('daily-[0-9]{4}-[0-9]{2}-[0-9]{2}');
-    }
-
     // base + extra por segundo bajo el tiempo de referencia - 100 por error - 150 por pista
-    function expected(level, d) {
-      let c = cfg(level.matches('daily-.*') ? 'daily' : level);
+    function expected(d) {
+      let c = cfg(d.mode);
       let bonus = d.seconds < c.par ? (c.par - d.seconds) * c.rate : 0;
       let s = c.base + bonus - d.errors * 100 - d.hints * 150;
       return s > 0 ? s : 0;
     }
 
-    match /ranking/{level}/entries/{uid} {
+    // Tabla global: una sola entrada por jugador, su mejor partida de cualquier nivel
+    match /ranking/global/entries/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && validKey(level)
-        && request.resource.data.keys().hasOnly(['name', 'score', 'seconds', 'errors', 'hints', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'score', 'mode', 'seconds', 'errors', 'hints', 'updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.mode in ['easy', 'medium', 'hard', 'extreme', 'daily']
         && request.resource.data.seconds is int
         && request.resource.data.seconds >= 20 && request.resource.data.seconds <= 86400
         && request.resource.data.errors is int && request.resource.data.errors >= 0
         && request.resource.data.hints is int && request.resource.data.hints >= 0 && request.resource.data.hints <= 81
         && request.resource.data.score is int
-        && request.resource.data.score == expected(level, request.resource.data)
+        && request.resource.data.score == expected(request.resource.data)
         && request.resource.data.updatedAt == request.time
         && (resource == null || request.resource.data.score > resource.data.score);
       // Cambiar solo el apodo

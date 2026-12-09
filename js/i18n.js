@@ -51,17 +51,11 @@ const EN = {
   Cuenta: "Account",
   "Reto diario": "Daily challenge",
   "Continuar partida": "Resume game",
-  Diario: "Daily",
-  Deshacer: "Undo",
-<<<<<<< HEAD
   Pista: "Hint",
-=======
-  "Pista (-150)": "Hint (-150)",
->>>>>>> 38d8e19aa1c3f3fde17dca3a5147a30cf6442124
   Sonido: "Sound",
   "Apodo en la tabla": "Leaderboard nickname",
   "Sesión cerrada": "Signed out",
-  "Las mejores puntuaciones de todos los jugadores.": "Best scores from all players.",
+  "Mejor partida de cada jugador, de cualquier nivel.": "Each player's best game, from any level.",
   "Inicia sesión para guardar tu puntuación": "Sign in to save your score",
   "Inicia sesión con Google para aparecer en la tabla.":
     "Sign in with Google to appear on the leaderboard.",
