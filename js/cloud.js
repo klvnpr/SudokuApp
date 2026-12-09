@@ -35,24 +35,23 @@ if (Cloud.enabled) {
     };
     Cloud.signOut = () => A.signOut(auth);
 
-    // Una entrada por jugador y nivel: solo se reemplaza si mejora su tiempo
-    Cloud.submit = async (level, seconds, errors) => {
+    // Una entrada por jugador y nivel: solo se reemplaza si mejora su puntuación
+    Cloud.submit = async (level, seconds, errors, score) => {
       const u = auth.currentUser;
       if (!u) return false;
-      const ref = F.doc(db, "scores", level, "entries", u.uid);
-      const time = seconds + errors * 30;
+      const ref = F.doc(db, "ranking", level, "entries", u.uid);
       const old = await F.getDoc(ref);
-      if (old.exists() && old.data().time <= time) return false;
+      if (old.exists() && old.data().score >= score) return false;
       await F.setDoc(ref, {
         name: (u.displayName || "Jugador").slice(0, 30),
-        time, seconds, errors,
+        score, seconds, errors,
         updatedAt: F.serverTimestamp(),
       });
       return true;
     };
 
     Cloud.top = async (level) => {
-      const q = F.query(F.collection(db, "scores", level, "entries"), F.orderBy("time"), F.limit(10));
+      const q = F.query(F.collection(db, "ranking", level, "entries"), F.orderBy("score", "desc"), F.limit(10));
       return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
     };
 

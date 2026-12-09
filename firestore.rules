@@ -1,18 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /scores/{level}/entries/{uid} {
+
+    function cfg(level) {
+      return {
+        'easy':    {'base': 1000, 'par': 600,  'rate': 1},
+        'medium':  {'base': 2000, 'par': 900,  'rate': 2},
+        'hard':    {'base': 3000, 'par': 1200, 'rate': 3},
+        'extreme': {'base': 5000, 'par': 1500, 'rate': 4}
+      }[level];
+    }
+
+    // base del nivel + 1 punto extra (x rate) por cada segundo por debajo del tiempo de referencia - 100 por error
+    function expected(level, d) {
+      let c = cfg(level);
+      let bonus = d.seconds < c.par ? (c.par - d.seconds) * c.rate : 0;
+      let s = c.base + bonus - d.errors * 100;
+      return s > 0 ? s : 0;
+    }
+
+    match /ranking/{level}/entries/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
         && level in ['easy', 'medium', 'hard', 'extreme']
-        && request.resource.data.keys().hasOnly(['name', 'time', 'seconds', 'errors', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'score', 'seconds', 'errors', 'updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
-        && request.resource.data.seconds is int && request.resource.data.seconds >= 20
+        && request.resource.data.seconds is int
+        && request.resource.data.seconds >= 20 && request.resource.data.seconds <= 86400
         && request.resource.data.errors is int && request.resource.data.errors >= 0
-        && request.resource.data.time == request.resource.data.seconds + request.resource.data.errors * 30
+        && request.resource.data.score is int
+        && request.resource.data.score == expected(level, request.resource.data)
         && request.resource.data.updatedAt == request.time
-        && (resource == null || request.resource.data.time < resource.data.time);
+        && (resource == null || request.resource.data.score > resource.data.score);
       allow delete: if false;
     }
   }

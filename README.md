@@ -11,7 +11,7 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 - Light and dark themes (follows your device by default)
 - Animated header and custom SVG icons
 - Responsive layout for portrait and landscape
-- Local top 10 best times for each level (30-second penalty per mistake)
+- Global points leaderboard per level (Google sign-in): level base points + time bonus − 100 per mistake
 - Installable Progressive Web App (PWA) with offline support
 
 The interface is available in Spanish and English.
@@ -56,7 +56,7 @@ After changing any file, bump the `CACHE` version in `sw.js` so installed apps g
 
 ## Online leaderboard (optional)
 
-Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules`. Without it, the game works with the local leaderboard only.
+Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules`. Without it, the game still works but scores are not saved.
 
 ## Roadmap
 

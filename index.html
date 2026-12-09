@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <title>Sudoku</title>
-<<<<<<< HEAD
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-=======
-<<<<<<< HEAD
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-=======
->>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
@@ -133,7 +126,7 @@
 
 <dialog id="confirmBox">
   <h2>¿Salir de la partida?</h2>
-  <p>Perderás tu progreso.</p>
+  <p>Perderás tu progreso y no se guardará tu puntuación.</p>
   <form method="dialog" class="pair">
     <button>Seguir jugando</button>
     <button id="leave" class="red">Salir</button>
@@ -169,11 +162,7 @@
 
 <dialog id="accountBox">
   <h2><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> <span id="accName"></span></h2>
-<<<<<<< HEAD
   <p>Tus puntuaciones se guardan en la tabla mundial.</p>
-=======
-  <p>Tus tiempos se guardan en la tabla mundial.</p>
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
   <form method="dialog" class="pair">
     <button>Cerrar</button>
     <button id="signOut" class="red">Cerrar sesión</button>
@@ -181,20 +170,9 @@
 </dialog>
 
 <dialog id="scoresBox">
-<<<<<<< HEAD
   <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores puntuaciones</h2>
   <p id="noteGlobal">Las mejores puntuaciones de todos los jugadores.</p>
   <p id="noteLogin" hidden>Inicia sesión con Google para aparecer en la tabla.</p>
-=======
-  <h2><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Mejores tiempos</h2>
-  <p id="noteGlobal">Los mejores tiempos de todos los jugadores.</p>
-  <p id="noteLocal" hidden>Por ahora, solo los de este dispositivo.</p>
-  <p id="noteLogin" hidden>Inicia sesión con Google para aparecer en la tabla.</p>
-  <div class="tabs" id="srcTabs" hidden>
-    <button class="blue" data-src="global">Mundial</button>
-    <button class="blue" data-src="local">Este dispositivo</button>
-  </div>
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
   <div class="tabs">
     <button class="green" data-tab="easy"><svg aria-hidden="true"><use href="#i-sprout"/></svg><span>Fácil</span></button>
     <button class="blue" data-tab="medium"><svg aria-hidden="true"><use href="#i-target"/></svg><span>Medio</span></button>
@@ -232,16 +210,8 @@
   <form method="dialog"><button>Entendido</button></form>
 </dialog>
 
-<<<<<<< HEAD
 <div id="toast" role="status"></div>
 
-=======
-<<<<<<< HEAD
-<div id="toast" role="status"></div>
-
-=======
->>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 <script src="js/i18n.js"></script>
 <script src="js/script.js"></script>
 <script type="module" src="js/cloud.js"></script>

@@ -206,29 +206,11 @@ function winText() {
 }
 
 function saveScore() {
-<<<<<<< HEAD
   window.Cloud?.submit?.(level, seconds, errors, calcScore())?.catch(console.error);
-=======
-  const all = loadScores();
-  all[level] = [...(all[level] || []), seconds + errors * 30]
-    .sort((a, b) => a - b)
-    .slice(0, 10);
-  try {
-    localStorage.setItem("scores2", JSON.stringify(all));
-  } catch {}
-  // Si hay sesión de Google, también va a la tabla mundial
-  window.Cloud?.submit?.(level, seconds, errors)?.catch(console.error);
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 }
 
 let tab = "easy";
 
-<<<<<<< HEAD
-=======
-let source = "global";
-const useCloud = () => source === "global" && !!window.Cloud?.ready;
-
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 const render = (rows) =>
   $("list").replaceChildren(
     ...rows.map((r) => {
@@ -243,7 +225,6 @@ const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
 
 async function showScores(which) {
   tab = which;
-<<<<<<< HEAD
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.setAttribute("aria-selected", b.dataset.tab === tab);
   });
@@ -260,29 +241,6 @@ async function showScores(which) {
             text: e.name + " · " + e.score.toLocaleString() + " pts · " + formatTime(e.seconds),
             me: e.uid === Cloud.user?.uid,
           }))
-=======
-  const cloud = useCloud();
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    b.setAttribute("aria-selected", b.dataset.tab === tab);
-  });
-  document.querySelectorAll("[data-src]").forEach((b) => {
-    b.setAttribute("aria-selected", b.dataset.src === (cloud ? "global" : "local"));
-  });
-  $("noteGlobal").hidden = !cloud;
-  $("noteLocal").hidden = cloud;
-  $("noteLogin").hidden = !(cloud && !Cloud.user);
-  if (!cloud) {
-    const list = loadScores()[tab] || [];
-    return render(list.length ? list.map((s) => ({ text: formatTime(s) })) : none());
-  }
-  render([{ text: t("Cargando…"), empty: true }]);
-  try {
-    const list = await Cloud.top(which);
-    if (tab !== which || !useCloud()) return;
-    render(
-      list.length
-        ? list.map((e) => ({ text: e.name + " · " + formatTime(e.time), me: e.uid === Cloud.user?.uid }))
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
         : none(),
     );
   } catch (err) {
@@ -290,13 +248,6 @@ async function showScores(which) {
     if (tab === which) render([{ text: t("No se pudo cargar la tabla"), empty: true }]);
   }
 }
-
-document.querySelectorAll("[data-src]").forEach((b) => {
-  b.onclick = () => {
-    source = b.dataset.src;
-    showScores(tab);
-  };
-});
 
 document.querySelectorAll("[data-tab]").forEach((b) => {
   b.onclick = () => showScores(b.dataset.tab);
@@ -314,8 +265,7 @@ $("levelsBack").onclick = () => show("home");
 // Salir de una partida: pregunta solo si ya hay números puestos
 let leaveTo = "levels";
 function leaveGame(target) {
-  const started = board.some((v, i) => v !== puzzle[i]);
-  if ($("game").hidden || won() || !started) return show(target);
+  if ($("game").hidden || won()) return show(target);
   leaveTo = target;
   $("confirmBox").showModal();
 }
@@ -323,11 +273,20 @@ $("back").onclick = () => leaveGame("levels");
 $("brand").onclick = () => leaveGame("home");
 $("leave").onclick = () => show(leaveTo);
 
+// Botón/gesto "atrás" del navegador o del celular durante una partida
+addEventListener("popstate", () => {
+  if ($("game").hidden) return;
+  if (won()) return show("levels");
+  history.pushState({ game: true }, "");
+  leaveGame("levels");
+});
+
 document.querySelectorAll("[data-level]").forEach((b) => {
   b.onclick = () => {
     level = b.dataset.level;
     show("game");
     newGame();
+    history.pushState({ game: true }, ""); // para atrapar el botón "atrás" del navegador o del celular
   };
 });
 
@@ -365,10 +324,6 @@ function refreshTexts() {
 refreshTexts();
 
 // ========== Cuenta de Google ==========
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
 let wasSignedIn = false;
 function signedOutEffect() {
   const btn = $("accountBtn");
@@ -385,21 +340,10 @@ function refreshAccount() {
   const C = window.Cloud;
   if (wasSignedIn && C && !C.user) signedOutEffect();
   wasSignedIn = !!C?.user;
-<<<<<<< HEAD
-=======
-=======
-function refreshAccount() {
-  const C = window.Cloud;
->>>>>>> 96e8b7ef8b5704e4733bf55e91b4a71d927ace28
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
   const btn = $("accountBtn");
   const img = btn.querySelector("img");
   const photo = C?.user?.photo;
   btn.hidden = !C?.enabled;
-<<<<<<< HEAD
-=======
-  $("srcTabs").hidden = !C?.enabled;
->>>>>>> 8c9ec9c48e0fb675245df0c268d294d81965eed5
   if (photo) img.src = photo;
   img.style.display = photo ? "" : "none";
   btn.querySelector("svg").style.display = photo ? "none" : "";
