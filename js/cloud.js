@@ -58,15 +58,23 @@ if (Cloud.enabled) {
       const u = auth.currentUser;
       if (!u) return false;
       const old = await F.getDoc(entry(board, u.uid));
+<<<<<<< HEAD
       // Una entrada vieja sin puntuación numérica (de una versión anterior) se puede reemplazar
       if (old.exists() && typeof old.data().score === "number" && old.data().score >= score) return false;
+=======
+      if (old.exists() && old.data().score >= score) return false;
+>>>>>>> cad499ec34e7855f1ce88a19a0622ae1c20dbc7e
       await F.setDoc(entry(board, u.uid), { name: nameOf(u), score, mode, seconds, errors, hints, updatedAt: F.serverTimestamp() });
       return true;
     };
 
     Cloud.top = async (board) => {
       const q = F.query(entries(board), F.orderBy("score", "desc"), F.limit(10));
+<<<<<<< HEAD
       return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() })).filter((e) => typeof e.score === "number");
+=======
+      return (await F.getDocs(q)).docs.map((d) => ({ uid: d.id, ...d.data() }));
+>>>>>>> cad499ec34e7855f1ce88a19a0622ae1c20dbc7e
     };
 
     // Tu entrada y tu posición (para cuando no estás en el top 10)
@@ -76,7 +84,10 @@ if (Cloud.enabled) {
       const snap = await F.getDoc(entry(board, u.uid));
       if (!snap.exists()) return null;
       const d = snap.data();
+<<<<<<< HEAD
       if (typeof d.score !== "number") return null; // entrada vieja sin puntuación: se ignora
+=======
+>>>>>>> cad499ec34e7855f1ce88a19a0622ae1c20dbc7e
       const n = (await F.getCountFromServer(F.query(entries(board), F.where("score", ">", d.score)))).data().count;
       return { ...d, rank: n + 1 };
     };
