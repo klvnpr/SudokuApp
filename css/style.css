@@ -1244,3 +1244,25 @@ dialog label {
     padding: 0 10px;
   }
 }
+
+/* Ventana de cuenta: más aire entre título, apodo y botones */
+#accountBox {
+  padding: 24px 22px;
+}
+
+#accountBox h2 {
+  margin: 0 0 12px;
+}
+
+#accountBox p {
+  margin: 0 0 20px;
+}
+
+#accountBox label {
+  margin: 0 0 8px;
+}
+
+#accountBox .pair {
+  gap: 12px;
+  margin-top: 22px;
+}
