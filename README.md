@@ -85,15 +85,6 @@ Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 
 └── icons/
 ```
 
-## Supabase setup (leaderboard)
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. **SQL Editor** → paste and run `supabase/schema.sql` (tables, RLS and validation functions).
-3. **Authentication → Providers → Google**: enable it with your Google OAuth client ID and secret (the callback URL is shown there).
-4. **Authentication → URL Configuration**: set *Site URL* to where the game is hosted and add the same URL to *Redirect URLs*.
-5. Put the project URL and `anon` key in `js/supabase-config.js` (Project Settings → API).
-
-Without this setup the game still works with the local history only.
 
 ## Install
 
