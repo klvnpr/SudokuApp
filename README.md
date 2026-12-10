@@ -104,37 +104,6 @@ Then open http://localhost:8000. On some systems the command is `python3`.
 - **Android (Chrome):** menu ⋮ → Install app or Add to Home screen
 - **iOS (Safari):** Share → Add to Home Screen
 
-## Updating
+## Video Link
 
-After changing any file, bump the `CACHE` version in `sw.js` so installed apps get the update.
-
-## Online leaderboard (optional)
-
-Google sign-in and the global leaderboard use Firebase (free Spark plan). Fill in `js/firebase-config.js` and publish `firestore.rules` (Firebase console → Firestore → Rules). Without it, the game still works but scores are not saved.
-
-You must publish the rules again every time `firestore.rules` changes.
-
-### Leaderboard tables
-
-- `ranking/{level}/entries/{uid}` for `easy`, `medium`, `hard` and `extreme`.
-- `ranking/daily-YYYY-MM-DD/entries/{uid}` for each day's challenge (the date is the player's local date).
-- `starts/{uid}`: the start marker described below.
-
-If you used an earlier version of the game, its single table (`ranking/global`) is no longer read. You can delete it from the Firebase console.
-
-### Score validation
-
-Scores are written straight from the browser, so the rules check what they can:
-
-- The score must match the formula above for the level, time, mistakes and hints.
-- When a signed-in player starts a game, the app stores a start marker (`starts/{uid}`) with the level and the **server's** clock.
-- A score is only accepted if the marker is for the same level, the server time since the marker is at least the minimum time (60 s in every level, `min` in `cfg`) and is not shorter than the time the player reports (10 s of margin).
-- Players must be signed in **before** starting the game; a game started signed out is not submitted.
-- A new score only replaces the old one in that table if it is higher.
-
-This stops fake scores written from the console, but it cannot check that the puzzle was really solved, so a determined cheater can still wait the minimum time and report made-up mistakes and hints. Full protection needs a server (for example a Cloud Function that rebuilds the puzzle and checks the moves).
-
-## Roadmap
-
-- Pencil notes and undo
-- Server-side validation of scores (Cloud Functions, Firebase Blaze plan)
+- https://drive.google.com/file/d/1b9r6pkY1K2N9zEQg9PYbqddCrUzPUUZ8/view?usp=sharing
