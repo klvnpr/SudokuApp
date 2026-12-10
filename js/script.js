@@ -263,6 +263,7 @@ function finish() {
   clearInterval(timer);
   timer = null;
   saveScore();
+  addToHistory();
   clearSave();
   [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.18, k * 0.12));
   buzz([60, 40, 60]);
@@ -415,6 +416,103 @@ document.querySelectorAll("#scoreTabs button").forEach((b) => {
   };
 });
 
+// ========== Mis partidas: historial ordenado con Insertion Sort ==========
+// Cada partida ganada se guarda en el dispositivo (localStorage), con o sin sesión iniciada.
+// La función insertionSort() está en js/sort.js.
+const HISTORY = "history";
+const HISTORY_MAX = 50; // se guardan las 50 partidas más recientes
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function addToHistory() {
+  const list = loadHistory();
+  list.push({ level, score: calcScore(), seconds, errors, hints, date: Date.now() });
+  try {
+    localStorage.setItem(HISTORY, JSON.stringify(list.slice(-HISTORY_MAX)));
+  } catch {}
+}
+
+// Criterios de orden: cada uno es una función compare(a, b) para insertionSort()
+const SORTS = {
+  score: (a, b) => b.score - a.score, // más puntos primero
+  seconds: (a, b) => a.seconds - b.seconds, // más rápido primero
+  errors: (a, b) => a.errors - b.errors, // menos errores primero
+  date: (a, b) => b.date - a.date, // más reciente primero
+};
+let sortBy = "date";
+let sortReverse = false; // tocar otra vez el mismo botón invierte el orden
+
+function showHistory() {
+  document.querySelectorAll("#sortTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.sort === sortBy));
+  const list = loadHistory();
+  const compare = sortReverse ? (a, b) => SORTS[sortBy](b, a) : SORTS[sortBy];
+  const { sorted, comparisons, moves } = insertionSort(list, compare);
+
+  $("sortInfo").textContent = list.length
+    ? "Insertion Sort " + (sortReverse ? "↑" : "↓") + " · " + comparisons + " " + t("comparaciones") + " · " + moves + " " + t("movimientos")
+    : "";
+  const rows = sorted.map((g) => {
+    const li = document.createElement("li");
+    li.textContent = [
+      t(LEVELS[g.level].name),
+      g.score.toLocaleString() + " pts",
+      formatTime(g.seconds),
+      g.errors + " " + t(g.errors === 1 ? "error" : "errores"),
+      new Date(g.date).toLocaleDateString(lang, { day: "numeric", month: "short" }),
+    ].join(" · ");
+    return li;
+  });
+  if (!rows.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t("Aún no has ganado ninguna partida");
+    rows.push(li);
+  }
+  $("historyList").replaceChildren(...rows);
+}
+
+document.querySelectorAll("#sortTabs button").forEach((b) => {
+  b.onclick = () => {
+    sortReverse = b.dataset.sort === sortBy ? !sortReverse : false;
+    sortBy = b.dataset.sort;
+    showHistory();
+  };
+});
+
+$("history").onclick = () => {
+  showHistory();
+  $("historyBox").showModal();
+};
+
+// Para la exposición: escribe historyDemo() en la consola del navegador (F12)
+// y se agregan 15 partidas de ejemplo para probar el ordenamiento.
+function historyDemo(n = 15) {
+  const keys = Object.keys(LEVELS);
+  const list = loadHistory();
+  for (let i = 0; i < n; i++) {
+    const lv = keys[Math.floor(Math.random() * keys.length)];
+    list.push({
+      level: lv,
+      score: 600 + Math.floor(Math.random() * 1600),
+      seconds: 120 + Math.floor(Math.random() * 900),
+      errors: Math.floor(Math.random() * 5),
+      hints: 0,
+      date: Date.now() - Math.floor(Math.random() * 14 * 86400000),
+    });
+  }
+  try {
+    localStorage.setItem(HISTORY, JSON.stringify(list.slice(-HISTORY_MAX)));
+  } catch {}
+  if ($("historyBox").open) showHistory();
+  return list.length + " partidas en el historial";
+}
+
 // ========== Pantallas ==========
 function show(view) {
   if (view !== "game" && !$("game").hidden) clearSave();
@@ -507,6 +605,7 @@ function refreshTexts() {
   $("accountBtn").setAttribute("aria-label", t("Cuenta"));
   $("soundBtn").setAttribute("aria-label", t("Sonido"));
   if ($("scoresBox").open) showScores();
+  if ($("historyBox").open) showHistory();
 }
 refreshTexts();
 

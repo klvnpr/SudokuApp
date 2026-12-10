@@ -1,11 +1,12 @@
 
-const CACHE = "sudoku-v18";
+const CACHE = "sudoku-v19";
 const FILES = [
   "./",
   "index.html",
   "css/style.css",
   "js/script.js",
   "js/i18n.js",
+  "js/sort.js",
   "js/cloud.js",
   "js/firebase-config.js",
   "manifest.json",

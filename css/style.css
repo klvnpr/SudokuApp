@@ -722,7 +722,7 @@ dialog form button.red {
   border-color: var(--c);
 }
 
-#list {
+.list {
   display: grid;
   gap: 6px;
   margin: 0 0 12px;
@@ -731,7 +731,7 @@ dialog form button.red {
   counter-reset: place;
 }
 
-#list li {
+.list li {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -743,7 +743,7 @@ dialog form button.red {
   animation: enter 0.3s ease-out both;
 }
 
-#list li::before {
+.list li::before {
   display: grid;
   flex: none;
   place-items: center;
@@ -757,27 +757,27 @@ dialog form button.red {
   content: counter(place);
 }
 
-#list li:nth-child(1)::before {
+.list li:nth-child(1)::before {
   color: #422006;
   background: #fbbf24;
 }
 
-#list li:nth-child(2)::before {
+.list li:nth-child(2)::before {
   color: #1e293b;
   background: #cbd5e1;
 }
 
-#list li:nth-child(3)::before {
+.list li:nth-child(3)::before {
   color: #431407;
   background: #fb923c;
 }
 
-#list li.empty {
+.list li.empty {
   justify-content: center;
   font-weight: 400;
 }
 
-#list li.empty::before {
+.list li.empty::before {
   display: none;
 }
 
@@ -951,7 +951,7 @@ dialog form button.red {
   object-fit: cover;
 }
 
-#list li.me {
+.list li.me {
   font-weight: 800;
 }
 
@@ -1265,4 +1265,25 @@ dialog label {
 #accountBox .pair {
   gap: 12px;
   margin-top: 22px;
+}
+
+/* Mis partidas: historial ordenado con Insertion Sort */
+#historyBox p {
+  margin: 0 0 6px;
+}
+
+#historyBox .sort-info {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+#historyList {
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+
+#historyList li {
+  font-size: 0.9rem;
+  text-align: left;
 }

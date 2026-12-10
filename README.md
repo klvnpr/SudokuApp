@@ -16,6 +16,7 @@ A colorful, responsive Sudoku game that you can install on Android and iOS and p
 - Spanish and English interface
 - Global leaderboards (Google sign-in): one table per level, plus a table for each day's challenge. Each player has one entry per table: their best game
 - Installable Progressive Web App (PWA) with offline support
+- **My games**: history of the games you won on this device, sortable by points, time, mistakes or date with **Insertion Sort**
 
 ## Scoring
 
@@ -40,6 +41,29 @@ A clean win without hints, in the reference time, gives 860 (Easy), 1160 (Medium
 
 The same values are in `js/script.js` (`LEVELS`) and in `firestore.rules` (`cfg`). If you change one, change the other.
 
+## Sorting algorithm: Insertion Sort
+
+The **My games** screen sorts your game history with our own implementation of **Insertion Sort** (`js/sort.js`), not with JavaScript's built-in `sort()`.
+
+- Every won game is saved on the device (`localStorage`, last 50 games), signed in or not.
+- The buttons sort by **points** (highest first), **time** (fastest first), **mistakes** (fewest first) or **date** (newest first). Tapping the same button again reverses the order.
+- Under the buttons the app shows how many **comparisons** and **moves** the algorithm made.
+
+How it works: the list is walked from left to right, and each game is *inserted* into its place in the already sorted part on its left, shifting the bigger ones one place to the right (like sorting cards in your hand).
+
+Why Insertion Sort:
+
+- It is **stable**: games with the same value keep their previous order (Selection Sort and Shell Sort are not stable).
+- It is very fast on small or nearly sorted lists, which is exactly what a game history is.
+
+| Case | Complexity |
+| --- | --- |
+| Best (already sorted) | O(n) |
+| Average / worst | O(n²) |
+| Extra memory | O(n) (it sorts a copy) |
+
+To try it without playing many games, open the browser console (F12) and run `historyDemo()`: it adds 15 sample games.
+
 ## How to play
 
 Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 1 to 9 without repeats. Tap an empty cell, then tap a number (or use the keyboard).
@@ -53,7 +77,8 @@ Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 
 ├── firestore.rules     # security rules for the leaderboard
 ├── css/style.css
 ├── js/
-│   ├── script.js       # game logic, screens, scoring
+│   ├── script.js       # game logic, screens, scoring, game history
+│   ├── sort.js         # Insertion Sort (used by "My games")
 │   ├── i18n.js         # Spanish / English texts
 │   ├── cloud.js        # Google sign-in and leaderboard (Firebase)
 │   └── firebase-config.js

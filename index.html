@@ -52,6 +52,7 @@
 
   <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" fill-opacity=".3"/></symbol>
 
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5"/></symbol>
 
   <!-- Niveles -->
@@ -91,6 +92,7 @@
   <button id="start"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Empezar a jugar</button>
   <button id="daily"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Reto diario</button>
   <button id="scores"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Tabla</button>
+  <button id="history"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> Mis partidas</button>
   <button id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> Cómo jugar</button>
   <button id="install"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg> Instalar app</button>
 </section>
@@ -198,7 +200,22 @@
   </div>
   <p id="noteGlobal">Mejor partida de cada jugador por nivel. El reto diario es el de hoy.</p>
   <p id="noteLogin" hidden>Inicia sesión con Google para aparecer en la tabla.</p>
-  <ol id="list"></ol>
+  <ol id="list" class="list"></ol>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+
+<!-- Historial de partidas: se ordena con Insertion Sort (js/sort.js) -->
+<dialog id="historyBox">
+  <h2><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> Mis partidas</h2>
+  <p>Partidas ganadas en este dispositivo.</p>
+  <div class="tabs" id="sortTabs">
+    <button class="yellow" data-sort="score" aria-selected="false"><svg aria-hidden="true"><use href="#i-star"/></svg>Puntos</button>
+    <button class="blue" data-sort="seconds" aria-selected="false"><svg aria-hidden="true"><use href="#i-clock"/></svg>Tiempo</button>
+    <button class="red" data-sort="errors" aria-selected="false"><svg aria-hidden="true"><use href="#i-error"/></svg>Errores</button>
+    <button class="purple" data-sort="date" aria-selected="true"><svg aria-hidden="true"><use href="#i-calendar"/></svg>Fecha</button>
+  </div>
+  <p id="sortInfo" class="sort-info"></p>
+  <ol id="historyList" class="list"></ol>
   <form method="dialog"><button>Cerrar</button></form>
 </dialog>
 
@@ -232,6 +249,7 @@
 <div id="toast" role="status"></div>
 
 <script src="js/i18n.js"></script>
+<script src="js/sort.js"></script>
 <script src="js/script.js"></script>
 <script type="module" src="js/cloud.js"></script>
 </body>

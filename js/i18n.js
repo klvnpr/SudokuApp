@@ -67,6 +67,18 @@ const EN = {
   "Cerrar sesión": "Sign out",
   "Tus puntuaciones se guardan en la tabla mundial.":
     "Your scores are saved to the global leaderboard.",
+  // Mis partidas (historial ordenado con Insertion Sort)
+  "Mis partidas": "My games",
+  "Partidas ganadas en este dispositivo.": "Games won on this device.",
+  Puntos: "Points",
+  Tiempo: "Time",
+  Errores: "Mistakes",
+  Fecha: "Date",
+  comparaciones: "comparisons",
+  movimientos: "moves",
+  error: "mistake",
+  errores: "mistakes",
+  "Aún no has ganado ninguna partida": "You haven't won any games yet",
 };
 
 let lang = navigator.language.startsWith("es") ? "es" : "en";
