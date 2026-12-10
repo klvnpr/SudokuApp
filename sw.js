@@ -1,5 +1,9 @@
-const CACHE = "sudoku-v20";
 
+<<<<<<< HEAD
+const CACHE = "sudoku-v20";
+=======
+const CACHE = "sudoku-v19";
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
 const FILES = [
   "./",
   "index.html",
@@ -31,7 +35,8 @@ self.addEventListener("activate", (e) => {
                       .filter((k) => k.startsWith("sudoku-") && k !== CACHE)
                       .map((k) => caches.delete(k)),
               ),
-          ),
+          )
+          .then(() => self.clients.claim()),
   );
 });
 
