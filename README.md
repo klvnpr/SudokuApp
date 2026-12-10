@@ -85,20 +85,6 @@ Fill the 9×9 board so that every row, column and 3×3 box contains the numbers 
 └── icons/
 ```
 
-## Run locally
-
-```bash
-python -m http.server 8000
-```
-
-Then open http://localhost:8000. On some systems the command is `python3`.
-
-## Deploy with GitHub Pages
-
-1. Upload the project to a public repository.
-2. Go to **Settings → Pages**.
-3. Choose **Deploy from a branch**, then `main` and `/ (root)`.
-
 ## Install
 
 - **Android (Chrome):** menu ⋮ → Install app or Add to Home screen
