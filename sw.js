@@ -1,4 +1,4 @@
-const CACHE = "sudoku-v20";
+const CACHE = "sudoku-v21";
 
 const FILES = [
   "./",
@@ -31,7 +31,8 @@ self.addEventListener("activate", (e) => {
                       .filter((k) => k.startsWith("sudoku-") && k !== CACHE)
                       .map((k) => caches.delete(k)),
               ),
-          ),
+          )
+          .then(() => self.clients.claim()),
   );
 });
 

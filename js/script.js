@@ -106,11 +106,7 @@ function newGame() {
   startTimer();
   draw();
   saveGame();
-<<<<<<< HEAD
   // Con sesión iniciada, el servidor anota la hora de inicio (la usan la función submit_score de Supabase)
-=======
-  // Con sesión iniciada, el servidor anota la hora de inicio (la usan las reglas de Firestore)
->>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
   if (window.Cloud?.user) Cloud.start(level).catch(console.error);
 }
 
@@ -133,25 +129,25 @@ function draw() {
     const sr = Math.floor(selected / 9);
     const sc = selected % 9;
     const peer =
-      selected >= 0 &&
-      (r === sr ||
-        c === sc ||
-        (Math.floor(r / 3) === Math.floor(sr / 3) &&
-          Math.floor(c / 3) === Math.floor(sc / 3)));
+        selected >= 0 &&
+        (r === sr ||
+            c === sc ||
+            (Math.floor(r / 3) === Math.floor(sr / 3) &&
+                Math.floor(c / 3) === Math.floor(sc / 3)));
     cell.classList.toggle("fixed", !!puzzle[i]);
     cell.classList.toggle("wrong", !!board[i] && board[i] !== solution[i]);
     cell.classList.toggle("sel", i === selected);
     cell.classList.toggle("peer", peer);
     cell.classList.toggle(
-      "same",
-      selected >= 0 && !!board[selected] && board[i] === board[selected],
+        "same",
+        selected >= 0 && !!board[selected] && board[i] === board[selected],
     );
   });
   $("time").textContent = formatTime(seconds);
   // Desactiva los números que ya están completos
   digits.forEach((n, k) => {
     $("pad").children[k].disabled =
-      board.filter((v, i) => v === n && v === solution[i]).length === 9;
+        board.filter((v, i) => v === n && v === solution[i]).length === 9;
   });
   $("board").classList.toggle("won", won());
   $("errors").textContent = errors;
@@ -297,10 +293,10 @@ $("hint").onclick = () => {
 
 function play(n) {
   if (
-    $("game").hidden ||
-    won() ||
-    selected < 0 ||
-    board[selected] === solution[selected]
+      $("game").hidden ||
+      won() ||
+      selected < 0 ||
+      board[selected] === solution[selected]
   )
     return;
   if (n && n !== board[selected] && n !== solution[selected]) errors++;
@@ -345,13 +341,9 @@ $("new").onclick = () => newGame();
 // ========== Puntuación y tablas por nivel ==========
 // Puntos = 500 por ganar + puntos de cada casilla que el jugador llena (las reveladas con pista no cuentan)
 // + 1 por cada segundo bajo el tiempo de referencia (solo al ganar) - 100 por error - 150 por pista
-<<<<<<< HEAD
 // (los mismos valores están en supabase/schema.sql)
-=======
-// (los mismos valores están en firestore.rules)
->>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
 const formatTime = (s) =>
-  Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
 const calcScore = () => {
   const l = LEVELS[level];
@@ -378,16 +370,16 @@ function saveScore() {
 }
 
 const render = (rows) =>
-  $("list").replaceChildren(
-    ...rows.map((r) => {
-      const li = document.createElement("li");
-      li.textContent = r.text;
-      if (r.empty) li.className = "empty";
-      if (r.me) li.classList.add("me");
-      if (r.n) li.value = r.n;
-      return li;
-    }),
-  );
+    $("list").replaceChildren(
+        ...rows.map((r) => {
+          const li = document.createElement("li");
+          li.textContent = r.text;
+          if (r.empty) li.className = "empty";
+          if (r.me) li.classList.add("me");
+          if (r.n) li.value = r.n;
+          return li;
+        }),
+    );
 const none = () => [{ text: t("Aún no hay partidas ganadas"), empty: true }];
 
 const rowText = (e) => e.name + " · " + e.score.toLocaleString() + " pts";
@@ -463,8 +455,8 @@ function showHistory() {
   const { sorted, comparisons, moves } = insertionSort(list, compare);
 
   $("sortInfo").textContent = list.length
-    ? "Insertion Sort " + (sortReverse ? "↑" : "↓") + " · " + comparisons + " " + t("comparaciones") + " · " + moves + " " + t("movimientos")
-    : "";
+      ? "Insertion Sort " + (sortReverse ? "↑" : "↓") + " · " + comparisons + " " + t("comparaciones") + " · " + moves + " " + t("movimientos")
+      : "";
   const rows = sorted.map((g) => {
     const li = document.createElement("li");
     li.textContent = [
@@ -592,7 +584,7 @@ $("help").onclick = () => $("helpBox").showModal();
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content =
-    theme === "dark" ? "#1e1b4b" : "#4f46e5";
+      theme === "dark" ? "#1e1b4b" : "#4f46e5";
   try {
     localStorage.setItem("theme", theme);
   } catch {}
@@ -600,7 +592,7 @@ function setTheme(theme) {
 
 $("themeBtn").onclick = () => {
   setTheme(
-    document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark",
   );
 };
 
@@ -680,7 +672,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 
 let installEvent;
 const installed =
-  matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 $("install").hidden = !!installed;
 
 addEventListener("beforeinstallprompt", (e) => {
