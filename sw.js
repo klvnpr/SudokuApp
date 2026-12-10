@@ -1,5 +1,9 @@
 
+<<<<<<< HEAD
 const CACHE = "sudoku-v20";
+=======
+const CACHE = "sudoku-v19";
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
 const FILES = [
   "./",
   "index.html",
@@ -8,7 +12,11 @@ const FILES = [
   "js/i18n.js",
   "js/sort.js",
   "js/cloud.js",
+<<<<<<< HEAD
   "js/supabase-config.js",
+=======
+  "js/firebase-config.js",
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -36,7 +44,11 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+<<<<<<< HEAD
   // Supabase y Google se piden directo a la red
+=======
+  // Firebase y Google se piden directo a la red
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
   if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
 });

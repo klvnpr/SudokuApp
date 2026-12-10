@@ -106,7 +106,11 @@ function newGame() {
   startTimer();
   draw();
   saveGame();
+<<<<<<< HEAD
   // Con sesión iniciada, el servidor anota la hora de inicio (la usan la función submit_score de Supabase)
+=======
+  // Con sesión iniciada, el servidor anota la hora de inicio (la usan las reglas de Firestore)
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
   if (window.Cloud?.user) Cloud.start(level).catch(console.error);
 }
 
@@ -341,7 +345,11 @@ $("new").onclick = () => newGame();
 // ========== Puntuación y tablas por nivel ==========
 // Puntos = 500 por ganar + puntos de cada casilla que el jugador llena (las reveladas con pista no cuentan)
 // + 1 por cada segundo bajo el tiempo de referencia (solo al ganar) - 100 por error - 150 por pista
+<<<<<<< HEAD
 // (los mismos valores están en supabase/schema.sql)
+=======
+// (los mismos valores están en firestore.rules)
+>>>>>>> 2967616a7281ce92392b9105a50c7e7c6273fdcc
 const formatTime = (s) =>
   Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
